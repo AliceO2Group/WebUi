@@ -147,7 +147,7 @@ class HttpServer {
    * @param {number} config.port - secure port number
    * @param {string[]} [config.iframeCsp] - list of URLs for frame-src CSP
    * @param {boolean} [config.allow] - allow unsafe-eval in CSP
-   * @param {boolean} [config.allowBlobImages] - allow blob: URLs in img-src (image previews/downloads)
+   * @param {boolean} [config.allowBlobImages] - allow blob: URLs in img-src
    * @param {boolean} [config.allowIframeCsp] - Deprecated: Use `allowBlobImages` instead
    */
   configureHelmet({ hostname, port, iframeCsp = [], allow = false, allowBlobImages, allowIframeCsp }) {
