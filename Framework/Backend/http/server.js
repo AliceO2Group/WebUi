@@ -233,22 +233,6 @@ class HttpServer {
       res.status(404).sendFile(path.join(__dirname, '../../Frontend/404.html'));
     });
 
-    /**
-     * Ensures important information is saved in an error.
-     * @param {Error} err - The error to serialize.
-     */
-    function serializeError(err) {
-      if (err && typeof err === 'object') {
-        return {
-          ...err, // Keeps any custom enumerable properties
-          name: err.name,
-          message: err.message,
-          stack: err.stack,
-        };
-      }
-      return { message: String(err) };
-    }
-
     // Error handler when an API controller crashes
     this.app.use('/api', (err, req, res, next) => {
       this.logger.errorMessage(`Request ${this._parseOriginalUrl(req)} failed: ${err.message || err}`);
@@ -260,7 +244,7 @@ class HttpServer {
 
       if (process.env.NODE_ENV === 'development') {
         return res.status(500).json({
-          error: serializeError(err),
+          error: { name: err.name, message: err.message ?? String(err), stack: err.stack },
         });
       }
 
