@@ -238,10 +238,6 @@ class HttpServer {
       this.logger.errorMessage(`Request ${this._parseOriginalUrl(req)} failed: ${err.message || err}`);
       this.logger.trace(err);
 
-      if (res.headersSent) {
-        return next(err);
-      }
-
       if (process.env.NODE_ENV === 'development') {
         return res.status(500).json({
           error: { name: err.name, message: err.message ?? String(err), stack: err.stack },
