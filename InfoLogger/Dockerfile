@@ -79,7 +79,6 @@ FROM developmentdependencies AS build
 COPY --from=framework Frontend ./node_modules/@aliceo2/web-ui/Frontend
 
 COPY index.html vite.config.mjs ./
-COPY public ./public
 COPY src ./src
 RUN npx vite build
 
