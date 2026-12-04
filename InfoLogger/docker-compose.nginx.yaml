@@ -17,5 +17,9 @@ services:
     volumes:
       - type: bind
         read_only: true
-        source: ./docker/nginx/default.conf
-        target: /etc/nginx/conf.d/default.conf
+        source: ./docker/nginx/conf.d
+        target: /etc/nginx/conf.d
+      - type: bind
+        read_only: true
+        source: ./docker/nginx/snippets
+        target: /etc/nginx/snippets

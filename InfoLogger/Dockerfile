@@ -87,6 +87,6 @@ RUN npx vite build
 FROM nginx:1.31-alpine AS nginx
 
 COPY --from=build /home/node/app/dist /dist
-COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
+# Config (conf.d, snippets) is bind-mounted by docker-compose.nginx.yaml
 
 EXPOSE 80
