@@ -23,7 +23,7 @@ const api = require('./lib/api.js');
 
 // Start server HTTP and bind WebSocket to it
 const http = new HttpServer(config.http, config.jwt, config.openId);
-const ws = new WebSocket(http);
+const ws = new WebSocket(http, { path: '/ws' });
 
 const logger = LogManager.getLogger(`${process.env.npm_config_log_label ?? 'ilg'}/index`);
 
