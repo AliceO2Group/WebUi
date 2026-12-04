@@ -1,0 +1,14 @@
+# Default ignore everything
+*
+
+# Project
+!lib/
+!package*.json
+!src/
+!index.html
+!index.js
+!vite.config.mjs
+!test/
+!eslint.config.js
+!config.js
+!docker/

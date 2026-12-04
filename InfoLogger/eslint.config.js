@@ -18,6 +18,17 @@ const jsdoc = require('eslint-plugin-jsdoc');
 const stylisticJs = require('@stylistic/eslint-plugin');
 
 module.exports = [
+  {
+    ignores: [
+      'test/',
+      'node_modules/',
+      'tmp/',
+      '.nyc_output/',
+      'coverage/',
+      'dist/',
+      'docker/database/',
+    ],
+  },
   jsdoc.configs['flat/recommended'],
   pluginJs.configs.recommended,
   {

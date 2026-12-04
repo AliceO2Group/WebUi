@@ -12,17 +12,11 @@
  * or submit itself to any jurisdiction.
  */
 
-/**
- * Shuffle an array in place using the Fisher-Yates algorithm.
- * @param {Array} array - the array to shuffle
- * @returns {Array} the shuffled array
+/*
+ * The Framework expects Mithril to set window.m, but once bundled
+ * Vite provides a fake module object and the condition in `mithril.min.js` means it just exports itself.
+ * So the alias in vite.config.mjs points the Framework's import here and the global is set explicitly.
  */
-function shuffle(array) {
-  for (let i = array.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [array[i], array[j]] = [array[j], array[i]];
-  }
-  return array;
-}
+import m from 'mithril';
 
-module.exports = { shuffle };
+window.m = m;
