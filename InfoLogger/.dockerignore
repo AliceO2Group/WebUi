@@ -8,5 +8,4 @@
 !index.js
 !test/
 !eslint.config.js
-!config.js
 !docker/
