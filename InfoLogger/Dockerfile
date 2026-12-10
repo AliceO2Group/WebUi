@@ -24,6 +24,9 @@ FROM developmentdependencies AS development
 
 EXPOSE 8080
 
+# A new named volume copies this folder's ownership, so the `dist` volume (docker-compose.nginx.dev.yaml) is writable by `node`
+RUN mkdir -p /home/node/app/dist && chown node:node /home/node/app/dist
+
 # Run the container as a non-root user 1000:1000, which is the default user in the node:22-alpine image
 USER 1000:1000
 
