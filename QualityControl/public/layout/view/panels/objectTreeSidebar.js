@@ -191,13 +191,16 @@ const leafRow = (model, sideTree, level) => {
  * @param {QcObjectRemoteData} objectRemoteData - RemoteData of the selected object
  * @returns {vnode} - virtual node element
  */
-const objectPreview = (name, objectRemoteData = null) =>
-  objectRemoteData
+function objectPreview(name, objectRemoteData = null) {
+  const { drawOptions = [], displayHints = [] } = objectRemoteData?.payload ?? {};
+  const drawingOptions = [...drawOptions, ...displayHints];
+  return objectRemoteData
     ? h(
       '.bg-white',
       { style: 'height: 20em' },
-      draw(objectRemoteData, {}, [], (error) => {
+      draw(objectRemoteData, {}, drawingOptions, (error) => {
         model.object.invalidObject(name, error.message);
       }),
     )
     : null;
+}
