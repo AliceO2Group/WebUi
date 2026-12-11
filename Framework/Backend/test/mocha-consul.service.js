@@ -15,7 +15,8 @@
 const ConsulService = require('./../services/consul.service.js');
 const config = require('./../config-default.json');
 const assert = require('assert');
-const nock = require('nock');
+// Nock is ESM-only since 15.0.1: the CommonJS require() exposes it as the default export
+const nock = require('nock').default;
 
 describe('Consul Service test suite', () => {
   describe('Check Initialization of ConsulService', () => {
