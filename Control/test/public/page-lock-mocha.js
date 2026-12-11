@@ -38,15 +38,17 @@ describe('`pageLock` test-suite', async () => {
 
   it('take ownership of lock by pressing lock icon button', async () => {
     await page.locator('button#detectorLockButtonForODC')
-      .setTimeout(500)
+      .setTimeout(5000)
       .click();
 
     await page.waitForFunction(() => window.model.lock.isLockedByCurrentUser('ODC'), {timeout: 5000});
 
-    const owner = await page.locator('#detector-row-ODC > td:nth-child(2)')
-      .setTimeout(500)
-      .map((element) => element.innerText)
-      .wait();
+    // Wait for the row to re-render with the new owner instead of reading it once (it shows '-' until then)
+    await page.waitForFunction(
+      () => document.querySelector('#detector-row-ODC > td:nth-child(2)')?.innerText === 'Anonymous',
+      {timeout: 5000},
+    );
+    const owner = await page.$eval('#detector-row-ODC > td:nth-child(2)', (element) => element.innerText);
     assert.strictEqual(owner, 'Anonymous');
   });
 
