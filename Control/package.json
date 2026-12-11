@@ -53,5 +53,16 @@
     "@aliceo2/web-ui",
     "@grpc/grpc-js",
     "@grpc/proto-loader"
-  ]
+  ],
+  "overrides": {
+    "glob": {
+      "minimatch": "^11.0.12"
+    },
+    "mocha": {
+      "minimatch": "^11.0.12"
+    },
+    "test-exclude": {
+      "minimatch": "^11.0.12"
+    }
+  }
 }
