@@ -51,6 +51,11 @@
     "long": "5.3.2"
   },
   "main": "Backend/index.js",
+  "files": [
+    "Backend/",
+    "Frontend/",
+    "!**/test/"
+  ],
   "c8": {
     "exclude": [
       "Backend/test/**/*"
