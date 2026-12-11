@@ -15,6 +15,29 @@
 export const QC_CHECKER_TYPE = 'qualityobject';
 export const OBJECT_TYPE_KEY = '_typename';
 
+const PALETTE_OPTION_REGEX = /^pal\d*$/i;
+
+/**
+ * Whether a drawing option selects a colour palette (e.g. `pal55`, `PAL75`)
+ * @param {string} option - single drawing option
+ * @returns {boolean} - true if the option is a palette option
+ */
+export const isPaletteOption = (option) => PALETTE_OPTION_REGEX.test(option);
+
+/**
+ * Removes palette options from the object's own options when the layout configuration defines a palette.
+ * JSROOT applies the first `PAL` option it finds, so without this the winner would depend on merge order.
+ * @param {string[]} objectOptions - drawOptions and displayHints coming from the object metadata
+ * @param {string[]} layoutOptions - options configured for the object in the layout
+ * @returns {string[]} - object options, without palettes if the layout overrides them
+ */
+export function withoutOverriddenPalette(objectOptions = [], layoutOptions = []) {
+  if (!layoutOptions.some(isPaletteOption)) {
+    return objectOptions;
+  }
+  return objectOptions.filter((option) => !isPaletteOption(option));
+}
+
 /**
  * Given a QCObject representation, return if the type of the object is checker
  * @param {object} object - qc object representation as JSON

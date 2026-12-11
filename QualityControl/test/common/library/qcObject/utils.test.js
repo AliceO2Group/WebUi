@@ -20,6 +20,7 @@ import {
   OBJECT_TYPE_KEY,
   generateDrawingOptionList,
   parseObjects,
+  withoutOverriddenPalette,
 } from './../../../../common/library/qcObject/utils.js';
 import QCObjectDto from '../../../../lib/dtos/QCObjectDto.js';
 
@@ -100,6 +101,16 @@ export const commonLibraryQcObjectUtilsTestSuite = () => {
       const expectedParsed = [];
 
       deepStrictEqual(parseObjects(objectsToParse, QCObjectDto), expectedParsed);
+    });
+  });
+
+  suite('withoutOverriddenPalette - test suite', () => {
+    test('should keep object palette when layout defines none', () => {
+      deepStrictEqual(withoutOverriddenPalette(['colz', 'pal55'], ['logz']), ['colz', 'pal55']);
+    });
+
+    test('should drop object palettes when layout defines one', () => {
+      deepStrictEqual(withoutOverriddenPalette(['colz', 'pal55', 'PAL75'], ['pal87']), ['colz']);
     });
   });
 };

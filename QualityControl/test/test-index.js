@@ -45,6 +45,7 @@ import { errorHandlerTestSuite } from './lib/utils/errorHandler.test.js';
 import { httpRequestsTestSuite } from './lib/utils/httpRequests.test.js';
 import { addLabelsToLayoutTestSuite } from './lib/utils/layout/addLabelsToLayout.test.js';
 import { trimLayoutPerRequiredFieldsTestSuite } from './lib/utils/layout/trimLayoutPerRequiredFields.test.js';
+import { qcObjectDtoSuite } from './lib/dtos/QCObjectDto.test.js';
 
 /**
  * Controllers
@@ -237,6 +238,7 @@ suite('All Tests - QCG', { timeout: FRONT_END_TIMEOUT + BACK_END_TIMEOUT }, asyn
       suite('Utility "httpRequests" methods test suite', async () => await httpRequestsTestSuite());
       suite('Layout Utils - calculateLabelsForLayout test suite', () => addLabelsToLayoutTestSuite());
       suite('Layout Utils - trimLayoutPerRequiredFields test suite', () => trimLayoutPerRequiredFieldsTestSuite());
+      suite('QCObjectDto - Test Suite', () => qcObjectDtoSuite());
     });
 
     suite('Common Library - Test Suite', () => {

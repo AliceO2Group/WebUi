@@ -14,8 +14,12 @@
 
 import { getDateAsTimestamp } from './../../common/library/utils/dateTimeFormat.js';
 import { CCDB_RESPONSE_BODY_KEYS, CCDB_RESPONSE_HEADER_KEYS as HEAD } from './../services/ccdb/CcdbConstants.js';
+import { isPaletteOption } from './../../common/library/qcObject/utils.js';
 
 const { VALID_FROM, PATH, CREATED } = CCDB_RESPONSE_BODY_KEYS;
+// JSROOT: 1-9 grey, 10-50 default, 51-113 named palettes; 0 and > 113 fall back to its default
+const MIN_PALETTE_ID = 1;
+const MAX_PALETTE_ID = 113;
 
 /**
  * QC Object data type object Class
@@ -38,6 +42,43 @@ export default class QCObjectDto {
     this.displayHints = undefined;
 
     this.root = {};
+  }
+
+  /**
+   * Only accepts a trimmed integer within the palette ids supported by JSROOT
+   * @param {string} raw - raw `qcg_palette` value
+   * @returns {number | undefined} - returns palette integer or undefined if missing or invalid
+   */
+  static parsePalette(raw) {
+    if (typeof raw !== 'string') {
+      return undefined;
+    }
+    const trimmed = raw.trim();
+    if (!/^\d+$/.test(trimmed)) {
+      return undefined;
+    }
+    const palette = Number(trimmed);
+    return palette >= MIN_PALETTE_ID && palette <= MAX_PALETTE_ID ? palette : undefined;
+  }
+
+  /**
+   * Builds draw options and display hints with a valid `qcg_palette` replacing any palette already present in them
+   * @param {string | undefined} rawDrawOptions - options from `drawoptions` metadata
+   * @param {string | undefined} rawDisplayHints - options from `displayhints` metadata
+   * @param {string | undefined} rawPalette - palette id from `qcg_palette` metadata
+   * @returns {{drawOptions: string[], displayHints: string[]}} - options with correct palette logic
+   */
+  static buildDrawingOptions(rawDrawOptions, rawDisplayHints, rawPalette) {
+    const drawOptions = rawDrawOptions?.split(' ') ?? [];
+    const displayHints = rawDisplayHints?.split(' ') ?? [];
+    const palette = QCObjectDto.parsePalette(rawPalette);
+    if (palette === undefined) {
+      return { drawOptions, displayHints };
+    }
+    return {
+      drawOptions: [...drawOptions.filter((option) => !isPaletteOption(option)), `pal${palette}`],
+      displayHints: displayHints.filter((option) => !isPaletteOption(option)),
+    };
   }
 
   /**
@@ -71,6 +112,8 @@ export default class QCObjectDto {
         // nothing to do
       }
     }
+    const { drawOptions, displayHints } =
+      QCObjectDto.buildDrawingOptions(item?.drawoptions, item?.displayhints, item?.qcg_palette);
     const object = {
       id: item.etag,
       path: item.path,
@@ -81,8 +124,8 @@ export default class QCObjectDto {
       lastModified: getDateAsTimestamp(item[HEAD.LAST_MODIFIED]),
       fileName: item?.fileName,
       size: item?.size,
-      drawOptions: item?.drawoptions?.split(' ') ?? [],
-      displayHints: item?.displayhints?.split(' ') ?? [],
+      drawOptions,
+      displayHints,
       etag: item?.etag,
       runNumber: item?.runnumber,
       runType: item?.runtype ?? item?.run_type,

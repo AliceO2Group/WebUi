@@ -14,6 +14,7 @@
 
 import { h } from '/js/src/index.js';
 import { draw } from '../../common/object/draw.js';
+import { withoutOverriddenPalette } from '../../library/qcObject/utils.js';
 import { iconArrowLeft, iconArrowTop } from '/js/src/icons.js';
 import { minimalObjectInfo } from './panels/minimalObjectInfo.js';
 import { objectInfoResizePanel } from './panels/objectInfoResizePanel.js';
@@ -207,7 +208,10 @@ const drawComponent = (model, tabObject) => {
   if (ignoreDefaults) {
     toUseDrawingOptions = Array.from(new Set(drawingOptions));
   } else {
-    toUseDrawingOptions = Array.from(new Set([...drawingOptions, ...displayHints, ...drawOptions]));
+    toUseDrawingOptions = Array.from(new Set([
+      ...drawingOptions,
+      ...withoutOverriddenPalette([...displayHints, ...drawOptions], drawingOptions),
+    ]));
   }
   const lastModified = model.object.getLastModifiedByName(name);
   const runNumber = model.object.getRunNumberByName(name);
