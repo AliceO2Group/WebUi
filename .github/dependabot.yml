@@ -21,7 +21,7 @@ updates:
         # - "eslint"
         - "mocha"
         - "nock"
-        - "nyc"
+        - "c8"
         - "puppeteer"
         - "sinon"
     grpc:
@@ -53,7 +53,7 @@ updates:
         - "globals"
         - "mocha"
         - "nock"
-        - "nyc"
+        - "c8"
         - "puppeteer"
         - "sinon"
   labels:
@@ -81,7 +81,7 @@ updates:
         - "globals"
         - "mocha"
         - "nock"
-        - "nyc"
+        - "c8"
         - "puppeteer"
         - "sinon"
   labels:
@@ -109,7 +109,7 @@ updates:
         - "globals"
         - "mocha"
         - "nock"
-        - "nyc"
+        - "c8"
         - "puppeteer"
         - "sinon"
         - "supertest"
