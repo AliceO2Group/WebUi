@@ -20,7 +20,8 @@ const {ADMIN_TEST_TOKEN, TEST_URL} = require('../generateToken.js');
 describe("'API - GET - /core/hostsByDetectors' test suite", () => {
   let apricotCalls;
 
-  // @link{test/config/apricot-grpc.js} — getHostInventory returns ['ali-flp-22', 'ali-flp-23'] for every detector
+  // @link{test/config/apricot-grpc.js} — getHostsForDetectors returns a hostsByDetector map keyed by detector name,
+  // with {hosts: ['ali-flp-22', 'ali-flp-23']} as the value of every requested detector
   const EXPECTED_HOSTS = {
     hosts: {
       MID: ['ali-flp-22', 'ali-flp-23'],
@@ -34,7 +35,7 @@ describe("'API - GET - /core/hostsByDetectors' test suite", () => {
   });
 
   beforeEach(() => {
-    apricotCalls['getHostInventory'] = undefined;
+    apricotCalls['getHostsForDetectors'] = undefined;
   });
 
   it('should successfully retrieve hosts grouped by detector', async () => {
@@ -49,12 +50,12 @@ describe("'API - GET - /core/hostsByDetectors' test suite", () => {
       .get(`/core/hostsByDetectors?token=${ADMIN_TEST_TOKEN}`)
       .expect(200, EXPECTED_HOSTS);
 
-    apricotCalls['getHostInventory'] = undefined;
+    apricotCalls['getHostsForDetectors'] = undefined;
 
     await request(`${TEST_URL}/api`)
       .get(`/core/hostsByDetectors?token=${ADMIN_TEST_TOKEN}`)
       .expect(200, EXPECTED_HOSTS);
 
-    assert.strictEqual(apricotCalls['getHostInventory'], undefined);
+    assert.strictEqual(apricotCalls['getHostsForDetectors'], undefined);
   });
 });
