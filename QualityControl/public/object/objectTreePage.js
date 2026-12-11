@@ -116,12 +116,14 @@ function objectPanel(model) {
 const drawPlot = (model, object) => {
   const { name, qcObject, validFrom, id } = object;
   const { root } = qcObject;
+  const { drawOptions = [], displayHints = [] } = model.object.objects[name]?.payload ?? {};
+  const drawingOptions = ['stat', ...drawOptions, ...displayHints];
   const href = validFrom ?
     `?page=objectView&objectName=${name}&ts=${validFrom}&id=${id}`
     : `?page=objectView&objectName=${name}`;
   return h('', { style: 'height:100%; display: flex; flex-direction: column' }, [
     h('.item-action-row.flex-row.g1.p1', [
-      downloadRootImageDropdown(name, root, ['stat']),
+      downloadRootImageDropdown(name, root, drawingOptions),
       downloadButton({
         href: model.objectViewModel.getDownloadQcdbObjectUrl(id),
         title: 'Download root object',
@@ -144,7 +146,7 @@ const drawPlot = (model, object) => {
         iconCircleX(),
       ),
     ]),
-    h('', { style: 'height:77%;' }, draw(model.object.objects[name], { }, ['stat'], (error) => {
+    h('', { style: 'height:77%;' }, draw(model.object.objects[name], { }, drawingOptions, (error) => {
       model.object.invalidObject(name, error.message);
     })),
     h('.scroll-y', {}, [
