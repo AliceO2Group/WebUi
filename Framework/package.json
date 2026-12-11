@@ -2,18 +2,13 @@
   "name": "@aliceo2/web-ui",
   "version": "2.13.1",
   "description": "ALICE O2 Web UX framework",
-  "author": "Adam Wegrzynek",
-  "contributors": [
-    "George Raduta",
-    "Vladimir Kosmala"
-  ],
   "license": "GPL-3.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/AliceO2Group/WebUi.git"
   },
   "engines": {
-    "node": ">= 22.x"
+    "node": ">= 24.x"
   },
   "homepage": "https://alice-o2-project.web.cern.ch/",
   "scripts": {
