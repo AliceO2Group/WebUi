@@ -14,7 +14,8 @@
 
 const Jira = require('./../services/jira.js');
 const assert = require('assert');
-const nock = require('nock');
+// Nock is ESM-only since 15.0.1: the CommonJS require() exposes it as the default export
+const nock = require('nock').default;
 
 describe('JIRA service test suite', () => {
   before(nock.activate);
