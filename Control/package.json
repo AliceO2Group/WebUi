@@ -55,13 +55,19 @@
     "@grpc/proto-loader"
   ],
   "overrides": {
-    "glob": {
-      "minimatch": "^11.0.12"
-    },
     "mocha": {
+      "glob": "^14.0.9",
       "minimatch": "^11.0.12"
     },
     "test-exclude": {
+      "glob": "^14.0.9",
+      "minimatch": "^11.0.12"
+    },
+    "glob": {
+      "minimatch": "^11.0.12"
+    },
+    "nyc": {
+      "glob": "^14.0.9",
       "minimatch": "^11.0.12"
     }
   }
