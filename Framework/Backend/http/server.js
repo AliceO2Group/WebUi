@@ -149,7 +149,7 @@ class HttpServer {
    * @param {boolean} [config.allow] - allow unsafe-eval in CSP
    * @param {boolean} [config.allowBlobImages] - allow blob: URLs in img-src
    */
-  configureHelmet({ hostname, port, iframeCsp = [], allow = false, allowBlobImages }) {
+  configureHelmet({ hostname, port, iframeCsp = [], allow = false, allowBlobImages = false }) {
     // Sets "X-Frame-Options: DENY" (doesn't allow to be in any iframe)
     this.app.use(helmet.frameguard({ action: 'deny' }));
     // Sets "Strict-Transport-Security: max-age=5184000 (60 days) (stick to HTTPS)
