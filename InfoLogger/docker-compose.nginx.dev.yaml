@@ -1,0 +1,22 @@
+# Lets nginx serve the frontend that `vite build --watch` keeps rebuilding in the application container,
+# instead of the copy baked into the nginx image at build time.
+# Needs docker-compose.dev.yaml (the watch build) and docker-compose.nginx.yaml.
+services:
+  application:
+    volumes:
+      - type: volume
+        source: dist
+        target: /home/node/app/dist
+
+  nginx:
+    volumes:
+      - type: volume
+        read_only: true
+        source: dist
+        target: /dist
+        # Docker fills an empty volume from the image on mount; the nginx image's root-owned dist would block Vite's rewrite (EACCES)
+        volume:
+          nocopy: true
+
+volumes:
+  dist:

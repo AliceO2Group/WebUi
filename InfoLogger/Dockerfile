@@ -24,6 +24,9 @@ FROM developmentdependencies AS development
 
 EXPOSE 8080
 
+# A new named volume copies this folder's ownership, so the `dist` volume (docker-compose.nginx.dev.yaml) is writable by `node`
+RUN mkdir -p /home/node/app/dist && chown node:node /home/node/app/dist
+
 # Run the container as a non-root user 1000:1000, which is the default user in the node:22-alpine image
 USER 1000:1000
 
@@ -68,3 +71,25 @@ EXPOSE 6102
 USER 1000:1000
 
 CMD [ "node", "test/live-simulator/runInfoLoggerServer.js" ]
+
+#
+# ---- Build ----
+# Bundles the frontend into dist/ for nginx to serve
+FROM developmentdependencies AS build
+
+# Overlay the local Framework frontend on the published package so unreleased Framework changes are bundled.
+# Needs the `framework` build context (see docker-compose.nginx.yaml); remove once ILG depends on a release with them.
+COPY --from=framework Frontend ./node_modules/@aliceo2/web-ui/Frontend
+
+COPY index.html vite.config.mjs ./
+COPY src ./src
+RUN npx vite build
+
+#
+# ---- Nginx ----
+FROM nginx:1.31-alpine AS nginx
+
+COPY --from=build /home/node/app/dist /dist
+# Config (conf.d, snippets) is bind-mounted by docker-compose.nginx.yaml
+
+EXPOSE 80
