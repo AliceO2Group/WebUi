@@ -38,8 +38,6 @@ class HttpServer {
    * @param {object} [connectIdConfig] - configuration of OpenID Connect
    */
   constructor(httpConfig, jwtConfig, connectIdConfig = null) {
-    this.logger = LogManager.getLogger(`${process.env.npm_config_log_label ?? 'framework'}/server`);
-
     assert(httpConfig, 'Missing config');
     assert(httpConfig.port, 'Missing config value: port');
     httpConfig.tls = !httpConfig.tls ? false : httpConfig.tls;
@@ -91,6 +89,7 @@ class HttpServer {
      * @value {object.lastLoggedTimestamp} - timestamp of the last log of the same error by the same key
      */
     this._jwtErrorsByIp = new Map();
+    this.logger = LogManager.getLogger(`${process.env.npm_config_log_label ?? 'framework'}/server`);
   }
 
   /**
