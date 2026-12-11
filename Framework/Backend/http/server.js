@@ -142,13 +142,13 @@ class HttpServer {
   /**
    * Configures Helmet rules to increase web app security
    * @param {object} config - configuration of HTTP server
-   * @param {string} config.hostname whitelisted hostname for websocket connection
-   * @param {number} config.port secure port number
-   * @param {list} config.iframeCsp list of URLs for frame-src CSP
-   * @param {boolean} config.allow allow unsafe-eval in CSP
-   * @param {boolean} config.allowIframeCsp allow iframe embedding from given URLs
+   * @param {string} config.hostname - whitelisted hostname for websocket connection
+   * @param {number} config.port - secure port number
+   * @param {string[]} [config.iframeCsp] - list of URLs for frame-src CSP
+   * @param {boolean} [config.allow] - allow unsafe-eval in CSP
+   * @param {boolean} [config.allowBlobImages] - allow blob: URLs in img-src
    */
-  configureHelmet({ hostname, port, iframeCsp = [], allow = false, allowIframeCsp = false }) {
+  configureHelmet({ hostname, port, iframeCsp = [], allow = false, allowBlobImages = false }) {
     // Sets "X-Frame-Options: DENY" (doesn't allow to be in any iframe)
     this.app.use(helmet.frameguard({ action: 'deny' }));
     // Sets "Strict-Transport-Security: max-age=5184000 (60 days) (stick to HTTPS)
@@ -163,12 +163,13 @@ class HttpServer {
     this.app.use(helmet.hidePoweredBy());
     // Disable DNS prefetching
     this.app.use(helmet.dnsPrefetchControl());
+
     // Disables external resources
     this.app.use(helmet.contentSecurityPolicy({
       directives: {
         /* eslint-disable */
         defaultSrc: ["'self'", "data:", hostname + ':*'],
-        ...(allowIframeCsp && { imgSrc: ["'self'", "data:", "blob:"] }),
+        ...(allowBlobImages && { imgSrc: ["'self'", "data:", "blob:"] }),
         scriptSrc: ["'self'", ...(allow ? ["'unsafe-eval'"] : [])],
         styleSrc: ["'self'", "'unsafe-inline'"],
         connectSrc: ["'self'", 'http://' + hostname + ':' + port, 'https://' + hostname, 'wss://' + hostname, 'ws://' + hostname + ':' + port],
@@ -239,15 +240,15 @@ class HttpServer {
       this.logger.trace(err);
 
       if (process.env.NODE_ENV === 'development') {
-        res.status(500).json({
-          error: err,
-        });
-      } else {
-        res.status(500).json({
-          error: '500 - Server error',
-          message: 'Something went wrong, please try again or contact an administrator.',
+        return res.status(500).json({
+          error: { name: err.name, message: err.message ?? String(err), stack: err.stack },
         });
       }
+
+      res.status(500).json({
+        error: '500 - Server error',
+        message: 'Something went wrong, please try again or contact an administrator.',
+      });
     });
 
     // Error handler when a controller crashes
