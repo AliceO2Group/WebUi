@@ -240,15 +240,15 @@ class HttpServer {
       this.logger.trace(err);
 
       if (process.env.NODE_ENV === 'development') {
-        res.status(500).json({
-          error: err,
-        });
-      } else {
-        res.status(500).json({
-          error: '500 - Server error',
-          message: 'Something went wrong, please try again or contact an administrator.',
+        return res.status(500).json({
+          error: { name: err.name, message: err.message ?? String(err), stack: err.stack },
         });
       }
+
+      res.status(500).json({
+        error: '500 - Server error',
+        message: 'Something went wrong, please try again or contact an administrator.',
+      });
     });
 
     // Error handler when a controller crashes
