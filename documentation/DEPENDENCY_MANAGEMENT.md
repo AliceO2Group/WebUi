@@ -94,6 +94,37 @@ Other install scripts in the dependency tree are not needed:
 If a new dependency needs an install script, review it as described below before allowing it, and run it explicitly
 (`npm rebuild <package> --ignore-scripts=false`) rather than switching `ignore-scripts` off.
 
+## Release packages (tarballs)
+
+The GUIs (`Control`, `QualityControl`, `InfoLogger`) are released as a tarball (`npm pack`) that is installed with
+`npm install <url of the tarball>`. A tarball does not contain `package-lock.json`, and npm only trusts packages listed in
+`bundleDependencies`. Everything else is downloaded from the npm registry at installation time, resolved from the
+`package.json` ranges, so transitive dependencies would not be the ones that were tested.
+
+For this reason each of these projects sets `"bundleDependencies": true`, which puts **all** production dependencies
+(taken from the lockfile by `npm ci --omit=dev` in the release job) inside the tarball. A new dependency is bundled
+automatically, and the package can be installed without access to the npm registry.
+
+This is verified via [`.github/scripts/verify-offline-install.sh`](../.github/scripts/verify-offline-install.sh)
+installs the tarball in an empty folder with `--offline` and an empty npm cache, so any package that would have to be
+downloaded fails the installation (`ENOTCACHED`). It runs in the CI workflow of each project (job
+`self-contained-package`) and in the release workflow before the tarball is uploaded. To run it locally, use a clean
+clone or copy of the project, as the first command removes development dependencies from `node_modules`:
+
+```bash
+cd Control                                  # or InfoLogger
+npm ci --omit=dev --ignore-scripts          # QualityControl: npm ci --omit=dev
+cd ..
+.github/scripts/verify-offline-install.sh Control
+```
+
+Keep in mind:
+
+- The check does not run install scripts. Bundled packages are shipped as they were installed in the release job, so
+  native modules (`canvas` in `QualityControl`) are built for the platform of the release runner (`ubuntu-latest`, Linux
+  x64) and must be installed on a compatible platform.
+- Packages that are installed outside of the tarball (for example in the deployment repository) are not covered.
+
 ## Reviewing a dependency update
 
 Before merging an update pull request, check:
@@ -107,12 +138,13 @@ Before merging an update pull request, check:
 3. **New dependencies.** A patch release that adds a new dependency is suspicious. The lockfile diff shows it.
 4. **Source of the package.** `resolved` URLs must point at the npm registry. `npm audit signatures` verifies
    registry signatures and shows which packages carry build provenance.
-5. **CI is green**, including `npm audit` (see below).
+5. **CI is green.** Note that CI does not run `npm audit`, so run it yourself (see below).
 
 ## Vulnerabilities
 
-- Run `npm audit` in the project (also part of the release steps, see
-  [Release and Deployment](./RELEASE_AND_DEPLOYMENT.md)). Production dependencies must report no known vulnerabilities.
+- Run `npm audit` in the project when updating dependencies and as part of the release steps, see
+  [Release and Deployment](./RELEASE_AND_DEPLOYMENT.md). It is not run by the CI workflows. Production dependencies
+  must report no known vulnerabilities.
 - Do not use `npm audit fix --force`: it can downgrade tooling to older major versions.
 - When a vulnerable package is only reachable through another dependency and no updated parent exists, pin the
   fixed version with `overrides` in `package.json`, using an **exact** version, e.g.:
