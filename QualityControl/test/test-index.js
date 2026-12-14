@@ -30,7 +30,6 @@ import {
 
 import { initialPageSetupTests } from './public/initialPageSetup.test.js';
 import { profileHeaderTests } from './public/components/profileHeader.test.js';
-import { qcDrawingOptionsTests } from './public/components/qcDrawingOptions.test.js';
 import { layoutListPageTests } from './public/pages/layout-list.test.js';
 import { objectTreePageTests } from './public/pages/object-tree.test.js';
 import { objectViewFromObjectTreeTests } from './public/pages/object-view-from-object-tree.test.js';
@@ -152,10 +151,6 @@ suite('All Tests - QCG', { timeout: FRONT_END_TIMEOUT + BACK_END_TIMEOUT }, asyn
     test(
       'should successfully import and run the tests for page setup',
       async (testParent) => await initialPageSetupTests(url, page, FRONT_END_PER_TEST_TIMEOUT, testParent),
-    );
-    test.skip(
-      'should successfully import and run tests for QC drawing options',
-      async (testParent) => await qcDrawingOptionsTests(url, page, FRONT_END_PER_TEST_TIMEOUT, testParent),
     );
 
     test(
