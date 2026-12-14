@@ -37,6 +37,8 @@ export { default as sessionService } from './sessionService.js';
 
 // Data sources
 export { default as fetchClient } from './fetchClient.js';
+export { jsonFetch, jsonGet, jsonPost, jsonPut, jsonPatch, jsonDelete } from './utilities/jsonFetch.js';
+export { JsonFetchError } from './errors/JsonFetchError.js';
 export { default as WebSocketClient } from './WebSocketClient.js';
 export { default as Loader } from './Loader.js';
 export { default as BrowserStorage } from './BrowserStorage.js';
