@@ -60,7 +60,9 @@ jobs:
         node-version: '22.x'
         registry-url: 'https://registry.npmjs.org'
     - name: Install production deps
-      run: npm install --only=production
+      # Installs exactly what the lockfile records. Whether install scripts of third-party packages run is decided by
+      # the `ignore-scripts` setting in the `.npmrc` of each project
+      run: npm ci --omit=dev
       working-directory: ${{ needs.deploy-npm-module.outputs.PROJECT }}
     - name: Create package tarball
       run:  echo "tgz_name=$(npm pack)" >> $GITHUB_OUTPUT
