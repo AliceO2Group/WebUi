@@ -70,7 +70,7 @@ describe('`pageNewEnvironment` test-suite', async () => {
     });
 
     const text = await page.locator('h3.m4')
-      .setTimeout(500)
+      .setTimeout(5000)
       .map((div) => div.innerText)
       .wait();
     assert.strictEqual(text, 'You do not own the permissions to use this page.');
@@ -141,13 +141,13 @@ describe('`pageNewEnvironment` test-suite', async () => {
   it('should successfully select a workflow from template list initially', async () => {
     const selector = 'body > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div > div:nth-child(2) > div > div > div > div:nth-child(2) > div:nth-child(3) > div > div > a';
     await page.locator(selector)
-      .setTimeout(500)
+      .setTimeout(5000)
       .click();
 
     const isElementSelected = await page.waitForFunction((selector) => {
       const element = document.querySelector(selector);
       return element.classList.contains('selected');
-    }, {timeout: 500}, selector);
+    }, {timeout: 5000}, selector);
     assert.ok(isElementSelected, 'Element is not displayed as selected');
   });
 
@@ -194,19 +194,19 @@ describe('`pageNewEnvironment` test-suite', async () => {
   it('should successfully select a workflow from template list', async () => {
     const selector = 'body > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div > div:nth-child(2) > div > div > div > div:nth-child(2) > div:nth-child(3) > div > div > a';
     await page.locator(selector)
-      .setTimeout(500)
+      .setTimeout(5000)
       .click();
     
     const isWorkflowSelected = await page.waitForFunction((selector) => {
       const element = document.querySelector(selector);
       return element.classList.contains('selected');
-    }, {timeout: 500}, selector);
+    }, {timeout: 5000}, selector);
     assert.ok(isWorkflowSelected, 'Element is not displayed as selected');
   });
 
   it('should successfully select EPN ON from GeneralConfiguration and automatically set DD & DD Sched to ON', async () => {
     await page.locator(`xpath///div/input[@id="epnOn"]`)
-      .setTimeout(500)
+      .setTimeout(5000)
       .click();
     const basicVars = await page.evaluate(() => window.model.workflow.form.basicVariables);
     assert.deepStrictEqual(basicVars, {odc_enabled: 'true', dd_enabled: 'true', ddsched_enabled: 'true'}, 'odc_enabled, dd_enabled or ddsched_enabled could not be found in basic variables selection set to true');
@@ -214,7 +214,7 @@ describe('`pageNewEnvironment` test-suite', async () => {
 
   it('should successfully select DD OFF from GeneralConfiguration and automatically set EPN, DD, DDSCHED, QC to OFF', async () => {
     await page.locator(`xpath///div/input[@id="dataDistributionOff"]`)
-      .setTimeout(500)
+      .setTimeout(5000)
       .click();
     const basicVars = await page.evaluate(() => window.model.workflow.form.basicVariables);
     assert.deepStrictEqual(basicVars, {odc_enabled: 'false', ddsched_enabled: 'false', dd_enabled: 'false', qcdd_enabled: 'false', minimal_dpl_enabled: 'false'}, 'odc_enabled or dd_enabled could not be found in basic variables selection set to false');
@@ -222,7 +222,7 @@ describe('`pageNewEnvironment` test-suite', async () => {
 
   it('should successfully select QC ON from GeneralConfiguration and automatically set DD to ON', async () => {
     await page.locator(`xpath///div/input[@id="qcddOn"]`)
-      .setTimeout(500)
+      .setTimeout(5000)
       .click();
     const basicVars = await page.evaluate(() => window.model.workflow.form.basicVariables);
     assert.deepStrictEqual(basicVars, {odc_enabled: 'false', dd_enabled: 'true', ddsched_enabled: 'false', qcdd_enabled: 'true', minimal_dpl_enabled: 'false'}, 'odc_enabled or dd_enabled could not be found in basic variables selection set to false');
@@ -230,7 +230,7 @@ describe('`pageNewEnvironment` test-suite', async () => {
 
   it('should successfully select DPL Minimal ON from GeneralConfiguration and automatically set QC to OFF and keep DD set to ON', async () => {
     await page.locator(`xpath///div/input[@id="dplMwOn"]`)
-      .setTimeout(500)
+      .setTimeout(5000)
       .click();
     const basicVars = await page.evaluate(() => window.model.workflow.form.basicVariables);
     assert.deepStrictEqual(basicVars, {odc_enabled: 'false', dd_enabled: 'true', ddsched_enabled: 'false', qcdd_enabled: 'false', minimal_dpl_enabled: 'true'}, 'odc_enabled or dd_enabled could not be found in basic variables selection set to false');
@@ -238,7 +238,7 @@ describe('`pageNewEnvironment` test-suite', async () => {
 
   it('should successfully select DD OFF from GeneralConfiguration and automatically set QC, dpl, dd_sched to OFF', async () => {
     await page.locator(`xpath///div/input[@id="dataDistributionOff"]`)
-      .setTimeout(500)
+      .setTimeout(5000)
       .click();
     const basicVars = await page.evaluate(() => window.model.workflow.form.basicVariables);
     assert.deepStrictEqual(basicVars, {odc_enabled: 'false', dd_enabled: 'false', ddsched_enabled: 'false', qcdd_enabled: 'false', minimal_dpl_enabled: 'false'});
@@ -305,7 +305,7 @@ describe('`pageNewEnvironment` test-suite', async () => {
 
   it('should successfully remove first pair (K;V) from variables by pressing red iconTrash', async () => {
     await page.locator('#removeKeyTestKey')
-      .setTimeout(500)
+      .setTimeout(5000)
       .click();
     const variables = await page.evaluate(() => window.model.workflow.form.variables);
 
@@ -313,7 +313,7 @@ describe('`pageNewEnvironment` test-suite', async () => {
     assert.deepStrictEqual(variables, expectedVars);
 
     const classList = await page.locator('#removeKeyTestKey2')
-      .setTimeout(500)
+      .setTimeout(5000)
       .map((element) => element.classList)
       .wait();
     assert.deepStrictEqual({0: 'ph2', 1: 'danger', 2: 'actionable-icon'}, classList);

@@ -32,7 +32,7 @@ export default (model) =>
     Loading: () => h('.flex-column.items-center', [spinner(2), h('.f6', 'Loading Objects')]),
     Success: (objects) => {
       let objectsToDisplay = [];
-      const { searchInput = '', selectedObject, objects: objectsRemoteDataMap = {} } = model.object;
+      const { searchInput = '', selected: selectedObject, objects: objectsRemoteDataMap = {} } = model.object;
       if (searchInput.trim() !== '') {
         objectsToDisplay = objects.filter((qcObject) =>
           qcObject.name.toLowerCase().includes(searchInput.toLowerCase()));
@@ -66,6 +66,7 @@ const searchForm = (model) => h('.flex-column.w-100.mv1', [
     type: 'text',
     value: model.object.searchInput,
     oninput: (e) => model.object.search(e.target.value),
+    id: 'objectSidebarSearch',
   }),
 ]);
 
