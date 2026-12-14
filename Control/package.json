@@ -33,7 +33,7 @@
     "protobuf/"
   ],
   "dependencies": {
-    "@aliceo2/web-ui": "2.13.0",
+    "@aliceo2/web-ui": "2.14.0",
     "@grpc/grpc-js": "1.14.7",
     "@grpc/proto-loader": "0.8.1",
     "kafkajs": "2.2.4"
@@ -52,18 +52,12 @@
   "bundleDependencies": true,
   "overrides": {
     "mocha": {
-      "glob": "^14.0.9",
-      "minimatch": "^11.0.12"
+      "glob": "14.0.9",
+      "minimatch": "11.0.12"
     },
     "test-exclude": {
-      "glob": "^14.0.9",
-      "minimatch": "^11.0.12"
-    },
-    "glob": {
-      "minimatch": "^11.0.12"
-    },
-    "flat-cache": {
-      "rimraf": "^6.1.4"
+      "glob": "14.0.9",
+      "minimatch": "11.0.12"
     }
   }
 }
