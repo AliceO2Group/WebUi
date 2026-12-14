@@ -4,6 +4,7 @@ on:
     paths:
       - 'QualityControl/**/*'
       - '.github/workflows/qc.yml'
+      - '.github/scripts/verify-offline-install.sh'
   push:
     branches:
       - 'main'
@@ -57,3 +58,15 @@ jobs:
           fail_ci_if_error: true
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+  self-contained-package:
+    name: Package of QualityControl installs without the npm registry
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22.x'
+      - run: (cd QualityControl; npm ci --omit=dev)
+      - run: .github/scripts/verify-offline-install.sh QualityControl

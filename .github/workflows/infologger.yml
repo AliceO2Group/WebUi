@@ -4,6 +4,7 @@ on:
     paths:
       - 'InfoLogger/**/*'
       - '.github/workflows/infologger.yml'
+      - '.github/scripts/verify-offline-install.sh'
   push:
     branches:
       - 'main'
@@ -46,3 +47,15 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           flags: infologger
           fail_ci_if_error: true
+  self-contained-package:
+    name: Package of InfoLogger installs without the npm registry
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22.x'
+      - run: (cd InfoLogger; npm ci --omit=dev --ignore-scripts)
+      - run: .github/scripts/verify-offline-install.sh InfoLogger
