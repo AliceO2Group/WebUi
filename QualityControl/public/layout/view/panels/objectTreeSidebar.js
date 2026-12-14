@@ -65,6 +65,7 @@ const searchForm = (model) => h('.flex-column.w-100.mv1', [
     type: 'text',
     value: model.object.searchInput,
     oninput: (e) => model.object.search(e.target.value),
+    id: 'objectSidebarSearch',
   }),
 ]);
 

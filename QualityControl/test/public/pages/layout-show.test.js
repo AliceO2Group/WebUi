@@ -323,6 +323,21 @@ export const layoutShowTests = async (url, page, timeout = 5000, testParent) => 
   );
 
   await testParent.test(
+    'should display a preview of the selected object in the sidebar in edit mode',
+    { timeout },
+    async () => {
+      const objectName = 'qc/test/object/1';
+      await page.type('#objectSidebarSearch', objectName);
+      await page.locator(`nav [id="object-row-${objectName}"]`).click();
+
+      await page.waitForSelector('nav .jsroot-container', { timeout });
+
+      await page.locator('#objectSidebarSearch').fill('');
+      await page.evaluate(() => model.object.select());
+    },
+  );
+
+  await testParent.test(
     'should reorder tabs via drag and drop in edit mode',
     { timeout },
     async () => {
