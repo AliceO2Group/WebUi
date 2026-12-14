@@ -22,8 +22,9 @@ const { location } = window;
  * Extends the fetch() function by adding the session token in the request
  * by taking it from sessionService transparently for developer.
  * See https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API
+ * Always returns a promise: invalid arguments or network failures reject it instead of throwing synchronously.
  * @param {...any} args - arguments to pass to fetch
- * @return {object} options - method, etc.
+ * @return {Promise<Response>} promise resolved with the fetch Response, rejected on error
  * @example
  * import {fetchClient} from '/js/src/index.js';
  * const options = {
@@ -36,7 +37,7 @@ const { location } = window;
  * };
  * const response = await fetchClient('/api/lock', options);
  */
-function fetchClient(...args) {
+async function fetchClient(...args) {
   if (!args[0]) {
     throw new Error('argument needed');
   }
@@ -55,7 +56,7 @@ function fetchClient(...args) {
   // Reset the URI with the new URI
   args[0] = url.toString();
 
-  return fetch(...args);
+  return await fetch(...args);
 }
 
 export default fetchClient;
