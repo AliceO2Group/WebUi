@@ -23,6 +23,8 @@ jobs:
         with:
           node-version: '22.x'
       - run: (cd InfoLogger; npm ci )
+      - name: Install browser for front-end tests (install scripts are disabled)
+        run: (cd InfoLogger; npx puppeteer browsers install chrome)
       - run: (cd InfoLogger; npm test )
   coverage:
     name: Tests & coverage on ubuntu-latest
@@ -34,6 +36,8 @@ jobs:
         with:
           node-version: '22.x'
       - run: (cd InfoLogger; npm ci )
+      - name: Install browser for front-end tests (install scripts are disabled)
+        run: (cd InfoLogger; npx puppeteer browsers install chrome)
       - run: (cd InfoLogger; npm run coverage )
       - run: (cd InfoLogger; ./node_modules/.bin/c8 report --reporter=text-lcov > coverage.lcov)
       - name: Send codecov report for InfoLogger

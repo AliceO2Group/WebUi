@@ -25,6 +25,8 @@ jobs:
           node-version: '22.x'
       - run: (cd Framework/Backend; openssl req -new  -newkey rsa:2048 -days 365 -nodes -x509 -subj "/C=CH/ST=Test/L=Test/O=Tst/CN=localhost" -keyout test.key -out test.pem)
       - run: (cd Framework; npm ci )
+      - name: Install browser for front-end tests (install scripts are disabled)
+        run: (cd Framework; npx puppeteer browsers install chrome)
       - run: (cd Framework; npm test )
   coverage:
     name: Tests & coverage on ubuntu-latest
@@ -36,6 +38,8 @@ jobs:
         with:
           node-version: '22.x'
       - run: (cd Framework; npm ci )
+      - name: Install browser for front-end tests (install scripts are disabled)
+        run: (cd Framework; npx puppeteer browsers install chrome)
       - run: (cd Framework; npm run coverage )
       - run: (cd Framework; ./node_modules/.bin/c8 report --reporter=text-lcov > coverage.lcov)
       - name: Send codecov report for Framework
@@ -54,6 +58,8 @@ jobs:
         with:
           node-version: '22.x'
       - run: cd Framework; npm ci
+      - name: Install browser for front-end tests (install scripts are disabled)
+        run: cd Framework; npx puppeteer browsers install chrome
       - run: cd Framework; npm test
   control-compatibility:
     name: Control compatibility test 
@@ -72,6 +78,8 @@ jobs:
           node-version: '22.x'
       - run: (cd Framework; npm ci)
       - run: (cd Control; npm ci)
+      - name: Install browser for front-end tests (install scripts are disabled)
+        run: (cd Control; npx puppeteer browsers install chrome)
       - run: (cd Control; npm i --save ../Framework)
       - name: Check @aliceo2/web-ui was successfully linked locally
         run: (cd Control; if [[ -z $(npm list @aliceo2/web-ui --link | grep @aliceo2/web-ui) ]]; then exit 1; else echo "@aliceo2/web-ui successfully linked"; fi;)
@@ -115,6 +123,8 @@ jobs:
           node-version: '22.x'
       - run: (cd Framework; npm ci)
       - run: (cd InfoLogger; npm ci)
+      - name: Install browser for front-end tests (install scripts are disabled)
+        run: (cd InfoLogger; npx puppeteer browsers install chrome)
       - run: (cd InfoLogger; npm i --save ../Framework)
       - name: Check @aliceo2/web-ui was successfully linked locally
         run: (cd InfoLogger; if [[ -z $(npm list @aliceo2/web-ui --link | grep @aliceo2/web-ui) ]]; then exit 1; else echo "@aliceo2/web-ui successfully linked"; fi;)

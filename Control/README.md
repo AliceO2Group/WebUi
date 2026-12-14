@@ -55,6 +55,14 @@ It communicates with [Control agent](https://github.com/AliceO2Group/Control) ov
 6. Start web app: `npm start`
 7. Open browser and navigate to http://localhost:8080
 
+### Running the tests
+Install scripts of third-party packages are disabled (`ignore-scripts=true` in [`.npmrc`](./.npmrc)), so the browser used by the front-end tests is not downloaded by `npm ci`. Install it once, and again whenever the version of `puppeteer` changes:
+```bash
+npx puppeteer browsers install chrome
+npm test
+```
+To use a browser that is already installed, set `PUPPETEER_EXECUTABLE_PATH` to its executable. More details in [Dependency Management](../documentation/DEPENDENCY_MANAGEMENT.md#install-scripts-and-the-test-browser).
+
 ## [Business logic for Developers to know](./docs/BUSINESS_FOR_DEVELOPER_TO_KNOW.md)
 ## [Locks](./docs/LOCKS.md)
 ## Configuration
