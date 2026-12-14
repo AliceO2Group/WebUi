@@ -24,6 +24,7 @@ const path = require('path');
 const url = require('url');
 const { LogManager } = require('../log/LogManager');
 const { buildUrl } = require('./buildUrl.js');
+const { UnauthorizedAccessError } = require('../errors/UnauthorizedAccessError.js');
 
 /**
  * HTTPS server verifies identity using OpenID Connect and provides REST API.
@@ -56,7 +57,10 @@ class HttpServer {
     if (connectIdConfig) {
       this.openid = new OpenId(connectIdConfig);
       this.openid.createIssuer().catch(() => process.exit(1));
-      this.ipAddressWhitelist = !connectIdConfig.sa_whitelist ? '127.0.0.1' : connectIdConfig.sa_whitelist;
+      this.ipAddressWhitelist = (connectIdConfig.sa_whitelist || '127.0.0.1')
+        .split(',')
+        .map((entry) => entry.trim())
+        .filter((entry) => entry.length > 0);
       this.serviceAccountRole = !connectIdConfig.sa_role ? 'service-account' : connectIdConfig.sa_role;
     }
     this.specifyRoutes();
@@ -440,23 +444,33 @@ class HttpServer {
 
   /**
    * Permit service accounts that holds given role and access from restricted IP address rage
+   * `sa_whitelist` is a comma separated list of IP addresses or prefixes (e.g. '128.142.202,137.138.1.1')
+   * Only the last entry of 'X-Forwarded-For' is checked as it is the one set by the trusted reverse proxy (nginx),
+   * earlier entries can be forged by the client
    * @param {object} details Account details from unser info endpoint
    * @param {string} headers HTTP headers including 'X-Forwarded-For' that is actual client IP address set by nginx
-   * @throws {Error} When service account is not allowed to access
+   * @throws {UnauthorizedAccessError} When service account is not allowed to access
    * @returns true if service account has permission to access the app, false when this is normal account
    */
   isAuthorizedServiceAccount(details, headers) {
     if ('cern_person_id' in details) {
       return false;
     }
-    if ('x-forwarded-for' in headers) {
-      const forwarded = headers['x-forwarded-for'];
-      if (details.cern_roles.includes(this.serviceAccountRole) && forwarded.includes(this.ipAddressWhitelist)) {
-        this.logger.infoMessage(`Authorized service account ${details.cern_upn} from IP address: ${forwarded}`);
-        return true;
-      }
+    const { cern_upn: upn } = details;
+    if (!('x-forwarded-for' in headers)) {
+      throw new UnauthorizedAccessError(`Unauthorized service account ${upn}: missing x-forwarded-for header`);
     }
-    throw new Error('Unauthorized service account');
+    if (!details.cern_roles?.includes(this.serviceAccountRole)) {
+      throw new UnauthorizedAccessError(`Unauthorized service account ${upn}: missing role ${this.serviceAccountRole}`);
+    }
+    const lastIP = String(headers['x-forwarded-for']).split(',').pop().trim();
+    const allowed = this.ipAddressWhitelist.some((entry) => lastIP === entry || lastIP.startsWith(`${entry}.`));
+    if (!allowed) {
+      const whitelist = this.ipAddressWhitelist.join(', ');
+      throw new UnauthorizedAccessError(`Unauthorized service account ${upn}: IP ${lastIP} not in whitelist [${whitelist}]`);
+    }
+    this.logger.infoMessage(`Authorized service account ${upn} from IP address: ${lastIP}`);
+    return true;
   }
 
   /**
