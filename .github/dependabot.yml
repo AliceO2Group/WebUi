@@ -76,7 +76,7 @@ updates:
       patterns:
         - "eslint"
         - "@eslint/js"
-        - "@stylistic/eslint-plugin-js"
+        - "@stylistic/eslint-plugin"
         - "eslint-plugin-jsdoc"
         - "globals"
         - "mocha"
@@ -104,7 +104,7 @@ updates:
       patterns:
         - "eslint"
         - "@eslint/js"
-        - "@stylistic/eslint-plugin-js"
+        - "@stylistic/eslint-plugin"
         - "eslint-plugin-jsdoc"
         - "globals"
         - "mocha"
