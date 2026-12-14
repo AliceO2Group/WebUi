@@ -22,7 +22,9 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '22.x'
-      - run: (cd Control; npm ci )
+      - run: (cd Control; npm ci --ignore-scripts )
+      - name: Install browser for front-end tests (install scripts are disabled)
+        run: (cd Control; npx puppeteer browsers install chrome)
       - run: (cd Control; npm test )
   coverage:
     name: Tests & coverage on ubuntu-latest
@@ -34,7 +36,9 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '22.x'
-      - run: (cd Control; npm ci )
+      - run: (cd Control; npm ci --ignore-scripts )
+      - name: Install browser for front-end tests (install scripts are disabled)
+        run: (cd Control; npx puppeteer browsers install chrome)
       - run: (cd Control; npm run coverage )
       - run: (cd Control; ./node_modules/.bin/c8 report --reporter=text-lcov > coverage.lcov)
       - name: Send codecov report for Control

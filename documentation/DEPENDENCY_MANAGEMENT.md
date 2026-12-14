@@ -19,7 +19,7 @@ they exist.
 |---|---|
 | Controlled and reproducible | Committed lockfile, installs with `npm ci` |
 | Explicitly version-pinned | Exact versions in `package.json`, exact `overrides` |
-| Introduction/update reviewed in the SDLC | Updates arrive as pull requests, reviewed as described below |
+| Introduction/update reviewed in the SDLC | Updates arrive as pull requests, reviewed as described below; install scripts of third-party packages do not run |
 | Consider a cooldown period | Dependabot `cooldown` of 14 days |
 | Prefer trusted internal mirrors | Not applicable at the moment: dependencies are installed from the public npm registry |
 
@@ -43,6 +43,56 @@ Updates are proposed by Dependabot, configured in [`.github/dependabot.yml`](../
   published security advisory, the fix is proposed immediately.
 - **Grouping:** development tooling (eslint, mocha, nock, c8, puppeteer, ...) is grouped into one pull request per
   project to limit noise.
+
+## Local installs (`.npmrc`)
+
+Dependabot only controls its own pull requests. To apply the same rules when a developer runs npm, each project has
+an `.npmrc` (`Framework`, `Control`, `QualityControl`, `InfoLogger`). In `Framework`, `Control` and `InfoLogger` it is:
+
+```ini
+save-exact=true
+ignore-scripts=true
+```
+
+- `save-exact=true`: `npm install <package>` records an exact version instead of a `^` range.
+- `ignore-scripts=true`: npm does not run the `preinstall`/`install`/`postinstall` scripts of third-party packages
+  (see [Install scripts](#install-scripts-and-the-test-browser)). The CI workflows and the instructions in the
+  documentation also pass `--ignore-scripts` to `npm ci` explicitly, so the rule stays visible and does not depend on
+  this file being picked up (it is only read when npm runs from the project folder).
+- The file must be in the project folder (next to `package.json`). npm does not read an `.npmrc` from a parent
+  folder, so one in the repository root would have no effect.
+- `QualityControl` only sets `save-exact=true`, see the exception below.
+
+## Install scripts and the test browser
+
+Install scripts of third-party packages run with the permissions of whoever runs `npm install`/`npm ci`: a developer,
+or a CI job. A compromised release only needs one such script to execute code on that machine, so install scripts are
+disabled (`ignore-scripts=true`) in `Framework`, `Control` and `InfoLogger`.
+
+The only script these projects need is the one of `puppeteer` (a development dependency), which downloads the
+browser ("Chrome for Testing") used by the front-end tests. It is therefore installed explicitly, in CI and locally:
+
+```bash
+npm ci --ignore-scripts
+npx puppeteer browsers install chrome
+```
+
+- The browser is stored in the Puppeteer cache (`~/.cache/puppeteer`; change it with `PUPPETEER_CACHE_DIR`), outside
+  of the project, and is not part of the package.
+- Run the second command again after the version of `puppeteer` changes, as every release expects a specific browser
+  version. Without it, the front-end tests fail with `Could not find Chrome`. The back-end tests are not affected.
+- To use a browser that is already installed, set `PUPPETEER_EXECUTABLE_PATH` to its executable instead.
+- The CI workflows run the same command after `npm ci` in every job that runs the tests.
+
+Other install scripts in the dependency tree are not needed:
+
+- `Control`: `protobufjs` 7.x only prints a warning about its version scheme.
+- `QualityControl`: it depends on `canvas` (through `jsroot`), a native module that is downloaded or compiled by its
+  install script, so `ignore-scripts` is **not** enabled there. If it is enabled in the future, `canvas` has to be built
+  explicitly with `npm rebuild canvas --ignore-scripts=false`.
+
+If a new dependency needs an install script, review it as described below before allowing it, and run it explicitly
+(`npm rebuild <package> --ignore-scripts=false`) rather than switching `ignore-scripts` off.
 
 ## Reviewing a dependency update
 
@@ -91,5 +141,3 @@ Updates only get a 14-day delay, which cannot catch a malicious release that sta
 Also keep in mind:
 
 - Do not give publish or deployment credentials to jobs that run tests or install development dependencies.
-- Install scripts of third-party packages run on `npm install`/`npm ci`. Only `puppeteer` needs one in `Framework`
-  (it downloads a browser for the front-end tests).

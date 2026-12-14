@@ -87,7 +87,7 @@ Static files served from [public/](public/); no build step. A lightweight MVC ap
 ```bash
 git clone https://github.com/AliceO2Group/WebUi.git
 cd WebUi/InfoLogger
-npm ci
+npm ci --ignore-scripts
 cp config-default.js config.js
 ```
 
@@ -156,7 +156,7 @@ Requires [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
 - `npm test` - eslint + mocha. `npm run mocha` runs the suite alone.
   - Backend tests: [test/lib/](test/lib).
-  - Frontend tests: [test/public/](test/public).
+  - Frontend tests: [test/public/](test/public). They need a browser, which is not downloaded by `npm ci` because install scripts are disabled (`ignore-scripts=true` in [.npmrc](.npmrc)). Install it once after `npm ci --ignore-scripts`, and again whenever the version of `puppeteer` changes: `npx puppeteer browsers install chrome`. To use a browser that is already installed, set `PUPPETEER_EXECUTABLE_PATH`. See [Dependency Management](../documentation/DEPENDENCY_MANAGEMENT.md#install-scripts-and-the-test-browser).
   - Add or update the matching test when fixing a bug.
 - `npm run eslint` - config in [eslint.config.js](eslint.config.js). Lint failures block CI.
 
