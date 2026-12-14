@@ -241,6 +241,19 @@ export const objectTreePageTests = async (url, page, timeout = 5000, testParent)
   );
 
   await testParent.test(
+    'should draw the selected object with its own drawing options & palette',
+    { timeout },
+    async () => {
+      await page.waitForFunction(() => document.querySelector('[data-fingerprint-data]'), { timeout });
+      const fingerprint = await page.evaluate(() =>
+        document.querySelector('[data-fingerprint-data]').dataset.fingerprintData);
+      const drawingOptions = fingerprint.slice(fingerprint.indexOf(':') + 1);
+
+      strictEqual(drawingOptions, 'optstat=1111;logy;pal55;f');
+    },
+  );
+
+  await testParent.test(
     'should close the object plot upon clicking the close button',
     { timeout },
     async () => {
