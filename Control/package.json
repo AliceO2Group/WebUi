@@ -52,18 +52,12 @@
   "bundleDependencies": true,
   "overrides": {
     "mocha": {
-      "glob": "^14.0.9",
-      "minimatch": "^11.0.12"
+      "glob": "14.0.9",
+      "minimatch": "11.0.12"
     },
     "test-exclude": {
-      "glob": "^14.0.9",
-      "minimatch": "^11.0.12"
-    },
-    "glob": {
-      "minimatch": "^11.0.12"
-    },
-    "flat-cache": {
-      "rimraf": "^6.1.4"
+      "glob": "14.0.9",
+      "minimatch": "11.0.12"
     }
   }
 }
