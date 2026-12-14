@@ -33,7 +33,7 @@
     "protobuf/"
   ],
   "dependencies": {
-    "@aliceo2/web-ui": "2.13.0",
+    "@aliceo2/web-ui": "2.14.0",
     "@grpc/grpc-js": "1.14.7",
     "@grpc/proto-loader": "0.8.1",
     "kafkajs": "2.2.4"
