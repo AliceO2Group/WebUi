@@ -50,11 +50,16 @@ service Apricot {
 
     rpc ListDetectors(DetectorsRequest) returns (DetectorsResponse) {}
 
+    // Deprecated: use GetHostsForDetectors.
     // Returns FLP hostnames of the given detector, or of all FLPs if the detector is empty.
     rpc GetHostInventory(HostGetRequest) returns (HostEntriesResponse) {}
 
-    // Includes private detectors (e.g. TRG).
-    rpc GetDetectorsInventory(Empty) returns (DetectorEntriesResponse) {}
+    // Returns FLP hostnames for each of the requested detectors, keyed by detector name.
+    // Fails if any detector is unknown or if any detector name is empty.
+    rpc GetHostsForDetectors(GetHostsForDetectorsRequest) returns (GetHostsForDetectorsResponse) {}
+
+    // Private detectors (e.g. TRG) are included only if getAll is set in the request.
+    rpc GetDetectorsInventory(GetDetectorsInventoryRequest) returns (DetectorEntriesResponse) {}
 
     // Fails if the host is not assigned to any detector.
     rpc GetDetectorForHost(HostRequest) returns (DetectorResponse) {}
@@ -253,6 +258,10 @@ message DetectorsRequest {
     bool getAll = 1; // if false(default) restricts "private" detectors (e.g. TRG)
 }
 
+message GetDetectorsInventoryRequest {
+    bool getAll = 1; // if false(default) restricts "private" detectors (e.g. TRG)
+}
+
 message DetectorsResponse {
     repeated string detectors = 1;
 }
@@ -263,6 +272,14 @@ message HostGetRequest {
 
 message HostEntriesResponse {
     repeated string hosts = 1;
+}
+
+message GetHostsForDetectorsRequest {
+    repeated string detectors = 1;
+}
+
+message GetHostsForDetectorsResponse {
+    map<string, HostEntriesResponse> hosts_by_detector = 1;
 }
 
 message ImportComponentConfigurationRequest {

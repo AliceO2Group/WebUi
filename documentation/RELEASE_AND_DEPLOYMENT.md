@@ -66,7 +66,7 @@ When you click "Create release" in Github, GitHub Actions will automatically:
 
 1. Publish the NPM module to the ALICE O2 NPM registry. This is for people installing outside of CERN
 2. Install production dependencies and publish the dedicated CERN release to our private CERN NPM registry called s3 (cern.s3.registry - linux training section)
-3. Create the Tarball with `NPM pack` and attach it to the GitHub release's assets via the GH CLI. (This can be used to manually install the release if needed)
+3. Create the Tarball with `NPM pack`, check that it installs without access to the npm registry (all production dependencies are bundled, see [Dependency Management](./DEPENDENCY_MANAGEMENT.md#release-packages-tarballs)) and attach it to the GitHub release's assets via the GH CLI. (This can be used to manually install the release if needed)
 4. If at this point all GitHub Actions are green the release is done, the GitHub release package is created
 5. Click "Release" in Jira to finalise the release, use today's date and click confirm.
 

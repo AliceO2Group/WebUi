@@ -60,12 +60,19 @@ jobs:
         node-version: '22.x'
         registry-url: 'https://registry.npmjs.org'
     - name: Install production deps
-      run: npm install --only=production
+      # Installs exactly what the lockfile records. Whether install scripts of third-party packages run is decided by
+      # the `ignore-scripts` setting in the `.npmrc` of each project
+      run: npm ci --omit=dev
       working-directory: ${{ needs.deploy-npm-module.outputs.PROJECT }}
     - name: Create package tarball
       run:  echo "tgz_name=$(npm pack)" >> $GITHUB_OUTPUT
       working-directory: ${{ needs.deploy-npm-module.outputs.PROJECT }}
       id: tgz
+    - name: Verify the tarball installs without access to the npm registry
+      env:
+        PROJECT: ${{ needs.deploy-npm-module.outputs.PROJECT }}
+        TARBALL: ${{ steps.tgz.outputs.tgz_name }}
+      run: .github/scripts/verify-offline-install.sh "$PROJECT/$TARBALL"
     - name: Upload tarball to release assets via GH HTTP API
       working-directory: ${{ needs.deploy-npm-module.outputs.PROJECT }}
       env:

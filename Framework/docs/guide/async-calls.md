@@ -34,9 +34,13 @@ The promises can be integrated in the model in order to handle HTTP requests. Th
 ```js
 class Model extends Observable {
   async fetchImages() {
-    const response = await fetchClient('/api/images').catch((error) => this.handleErrors(error));
-    const images = await response.json();
-    this.setImages(images);
+    try {
+      const response = await fetchClient('/api/images');
+      const images = await response.json();
+      this.setImages(images);
+    } catch (error) {
+      this.handleErrors(error);
+    }
   }
 
   setImages(images) {
@@ -51,7 +55,7 @@ class Model extends Observable {
 }
 ```
 
-The `fetchClient` method is part of the framework, creates an HTTP request and returns a promise. Either `await` keyword or `then` method can be used to handle fulfilled promise.
+The `fetchClient` method is part of the framework, creates an HTTP request and always returns a promise (it is an `async` function: errors reject the promise and are never thrown synchronously). Either `await` keyword or `then` method can be used to handle fulfilled promise.
 
 Error can be handled within a `try`,  `catch` blocks or using `catch` method of the promise object. It is a recommended to use a generic error handler.
 `fetchImages` also returns a promise because it has `async` keyword.
@@ -68,9 +72,13 @@ class Model extends Observable {
     this.fetchingImages = true;
     this.notify();
 
-    const response = await fetchClient('/api/images').catch((error) => this.handleErrors(error));
-    const images = await response.json();
-    this.setImages(images);
+    try {
+      const response = await fetchClient('/api/images');
+      const images = await response.json();
+      this.setImages(images);
+    } catch (error) {
+      this.handleErrors(error);
+    }
 
     this.fetchingImages = false;
     this.notify();
@@ -111,6 +119,43 @@ const options = {
 };
 const response = await fetchClient('/api/lock', options);
 ```
+
+## JSON helpers: jsonGet, jsonPost, jsonPut, jsonPatch, jsonDelete
+
+For JSON APIs, use the helpers built on top of `fetchClient`. They add the token, send the body as JSON, and parse the response, so the model only deals with data and errors:
+
+```js
+import {jsonGet, jsonPost, jsonPut, jsonPatch, jsonDelete, JsonFetchError} from '/js/src/index.js';
+
+const images = await jsonGet('/api/images');
+const created = await jsonPost('/api/images', {body: {name: 'logo'}}); // an object body is sent as JSON
+await jsonPut('/api/images/1', {body: {name: 'new name'}});
+await jsonPatch('/api/images/1', {body: {name: 'newer name'}});
+await jsonDelete('/api/images/1');
+```
+
+Conventions:
+- The promise **resolves with the parsed JSON body**, or `null` when the server replies `204 No Content`.
+- The promise **rejects with a `JsonFetchError`**, a regular `Error` with a `message`, an HTTP `status` (`0` if no response was received) and the parsed `body` sent by the server, if any. The `message` is the `message` field of the server reply, or a generic text.
+- Any native `fetch` option can be passed as second argument (`headers`, `signal` to cancel with an `AbortController`, ...). Headers are merged with `Accept: application/json`. A `body` on `jsonGet` is ignored.
+- `jsonFetch(endpoint, options)` is the underlying function when the method needs to be chosen dynamically.
+
+```js
+class Model extends Observable {
+  async fetchImages() {
+    this.images = RemoteData.loading();
+    this.notify();
+    try {
+      this.images = RemoteData.success(await jsonGet('/api/images'));
+    } catch (error) {
+      this.images = RemoteData.failure(error);
+    }
+    this.notify();
+  }
+}
+```
+
+Since these helpers only rely on promises and standard `Error`s (no `Observable`), they can be used as is with other libraries (e.g. as the query function of a data-fetching library).
 
 ## RemoteData
 
@@ -156,7 +201,9 @@ totalItems = remoteData.match({
 
 This pattern uses tagged union type and is explained here: http://blog.jenkster.com/2016/06/how-elm-slays-a-ui-antipattern.html it is also comparable to solving the "accessing data from null pointer" problem.
 
-## Loader
+## Loader (deprecated)
+
+> **Deprecated:** do not use `Loader` in new code, use the [JSON helpers](#json-helpers-jsonget-jsonpost-jsonput-jsonpatch-jsondelete) instead. They resolve with the data and reject with an `Error` rather than returning an `AjaxResult`, and are not coupled to `Observable`.
 
 The `Loader` model is an other utility to watch and simplify requests made with `fetchClient`, his goal is to be a "network manager".
 
@@ -165,6 +212,7 @@ import {Loader} from '/js/src/index.js';
 
 const loader = new Loader();
 const {result, ok} = await loader.post('/api/foo', {bar: 123, baz: 456})
+// also available: loader.get(url, query), loader.put(url, body), loader.patch(url, body), loader.delete(url, body)
 ```
 
 The syntax is much more compact than using directly fetchClient.
@@ -174,7 +222,7 @@ The syntax is much more compact than using directly fetchClient.
 - `loader.active` is true if there is one or more requests working (used for a global spinner eventually)
 
 In case of errors, the user can select between a prebuilt error message (which includes the `status` and `statusText`) by passing a third argument to 
-the `get(url, query, originalMessage)` or `post(url, options, originalMessage)` methods
+the `get(url, query, originalMessage)`, `post(url, body, originalMessage)`, `put(url, body, originalMessage)`, `patch(url, body, originalMessage)` or `delete(url, body, originalMessage)` methods
 
 e.g.
 For a `404 error Key not found` the messages will be sent as below:
