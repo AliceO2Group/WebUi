@@ -33,9 +33,9 @@ updates:
     - "dependencies"
   open-pull-requests-limit: 10
   versioning-strategy: increase
-  ignore:
-    - dependency-name: "*"
-      update-types: ["version-update:semver-patch"]
+  # Wait until a release is at least 2 weeks old so it has been community tested (security updates are not delayed)
+  cooldown:
+    default-days: 14
 - package-ecosystem: npm
   directory: "/QualityControl"
   schedule:
@@ -61,9 +61,9 @@ updates:
     - "dependencies"
   open-pull-requests-limit: 10
   versioning-strategy: increase
-  ignore:
-    - dependency-name: "*"
-      update-types: ["version-update:semver-patch"]
+  # Wait until a release is at least 2 weeks old so it has been community tested (security updates are not delayed)
+  cooldown:
+    default-days: 14
 - package-ecosystem: npm
   directory: "/InfoLogger"
   schedule:
@@ -89,9 +89,9 @@ updates:
     - "dependencies"
   open-pull-requests-limit: 10
   versioning-strategy: increase
-  ignore:
-    - dependency-name: "*"
-      update-types: ["version-update:semver-patch"]
+  # Wait until a release is at least 2 weeks old so it has been community tested (security updates are not delayed)
+  cooldown:
+    default-days: 14
 - package-ecosystem: npm
   directory: "/Framework"
   schedule:
@@ -118,9 +118,9 @@ updates:
     - "dependencies"
   open-pull-requests-limit: 10
   versioning-strategy: increase
-  ignore:
-    - dependency-name: "*"
-      update-types: ["version-update:semver-patch"]
+  # Wait until a release is at least 2 weeks old so it has been community tested (security updates are not delayed)
+  cooldown:
+    default-days: 14
 # projects below are currently archived and not set up for maintenance
 - package-ecosystem: npm
   directory: "/Configuration/webapp"
