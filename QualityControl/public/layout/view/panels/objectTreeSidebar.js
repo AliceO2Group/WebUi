@@ -17,6 +17,7 @@ import { spinner } from '../../../common/spinner.js';
 import { draw } from '../../../common/object/draw.js';
 import { iconCaretBottom, iconCaretRight, iconBarChart } from '/js/src/icons.js';
 import virtualTable from '../../../object/virtualTable.js';
+import { resolveDrawingOptions } from '../../../library/qcObject/utils.js';
 
 /**
  * Tree of object, searchable, inside the sidebar. Used to find objects and add them inside a layout
@@ -192,8 +193,7 @@ const leafRow = (model, sideTree, level) => {
  * @returns {vnode} - virtual node element
  */
 function objectPreview(name, objectRemoteData = null) {
-  const { drawOptions = [], displayHints = [] } = objectRemoteData?.payload ?? {};
-  const drawingOptions = [...drawOptions, ...displayHints];
+  const drawingOptions = resolveDrawingOptions(objectRemoteData?.payload);
   return objectRemoteData
     ? h(
       '.bg-white',
