@@ -45,7 +45,7 @@
     "kafkajs": "2.2.4",
     "mariadb": "3.5.4",
     "sequelize": "6.37.8",
-    "umzug": "3.8.2"
+    "umzug": "3.8.3"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
