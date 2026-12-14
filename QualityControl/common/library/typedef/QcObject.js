@@ -18,6 +18,7 @@
  * @property {Array<CcdbObjectIdentification>} versions
  * @property {Array<string>} drawingOptions - list of drawing options
  * @property {Array<string>} displayHints - list of display hints
+ * @property {number} [palette] - JSROOT palette id from `qcg_palette` metadata, if present and valid
  * @property {string} [layoutDisplayOptions] - displayOptions from layout configuration if object is retrieved from one
  * @property {string} [layoutName] - name of the layout if object is retrieved from one
  * @property {boolean} [ignoreDefaults] - should the object be plotted with its drawingOptions and displayHints or not

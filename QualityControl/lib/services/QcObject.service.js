@@ -189,7 +189,7 @@ export class QcObjectService {
       throw new Error(`Object with id ${qcObjectId} not found`);
     }
     const { object, layoutName, tabName } = result;
-    const { name, options = {}, ignoreDefaults = false } = object;
+    const { name, options = [], ignoreDefaults = false } = object;
     const qcObject = await this.retrieveQcObject({ path: name, validFrom, id, filters });
     return {
       ...qcObject,

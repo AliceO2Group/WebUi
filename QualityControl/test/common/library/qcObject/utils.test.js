@@ -20,7 +20,7 @@ import {
   OBJECT_TYPE_KEY,
   generateDrawingOptionList,
   parseObjects,
-  withoutOverriddenPalette,
+  resolveDrawingOptions,
 } from './../../../../common/library/qcObject/utils.js';
 import QCObjectDto from '../../../../lib/dtos/QCObjectDto.js';
 
@@ -104,13 +104,73 @@ export const commonLibraryQcObjectUtilsTestSuite = () => {
     });
   });
 
-  suite('withoutOverriddenPalette - test suite', () => {
-    test('should keep object palette when layout defines none', () => {
-      deepStrictEqual(withoutOverriddenPalette(['colz', 'pal55'], ['logz']), ['colz', 'pal55']);
+  suite('resolveDrawingOptions - test suite', () => {
+    const cases = [
+      {
+        title: 'merge layout options before object options',
+        object: { drawOptions: ['colz'], displayHints: ['logz'] },
+        layout: ['gridx'],
+        expected: ['gridx', 'colz', 'logz'],
+      },
+      {
+        title: 'remove duplicated options',
+        object: { drawOptions: ['colz'], displayHints: ['logz'] },
+        layout: ['logz'],
+        expected: ['logz', 'colz'],
+      },
+      {
+        title: 'apply qcg_palette when no other palette is set',
+        object: { drawOptions: ['colz'], palette: 55 },
+        layout: [],
+        expected: ['colz', 'pal55'],
+      },
+      {
+        title: 'let qcg_palette prevail over palettes in drawOptions and displayHints',
+        object: { drawOptions: ['colz', 'pal75'], displayHints: ['pal87'], palette: 55 },
+        layout: [],
+        expected: ['colz', 'pal55'],
+      },
+      {
+        title: 'let a layout palette prevail over qcg_palette',
+        object: { drawOptions: ['colz'], palette: 55 },
+        layout: ['PAL87'],
+        expected: ['colz', 'PAL87'],
+      },
+      {
+        title: 'keep only the first palette set in the layout',
+        object: {},
+        layout: ['pal87', 'pal51'],
+        expected: ['pal87'],
+      },
+      {
+        title: 'prefer a legacy palette in drawOptions over one in displayHints',
+        object: { drawOptions: ['colz', 'pal75'], displayHints: ['logz', 'pal87'] },
+        layout: [],
+        expected: ['colz', 'logz', 'pal75'],
+      },
+      {
+        title: 'return no options when there are none',
+        object: undefined,
+        layout: undefined,
+        expected: [],
+      },
+    ];
+
+    cases.forEach(({ title, object, layout, expected }) => {
+      test(`should ${title}`, () => {
+        deepStrictEqual(resolveDrawingOptions(object, layout), expected);
+      });
     });
 
-    test('should drop object palettes when layout defines one', () => {
-      deepStrictEqual(withoutOverriddenPalette(['colz', 'pal55', 'PAL75'], ['pal87']), ['colz']);
+    test('should use only layout options, including its palette, when ignoreDefaults is set', () => {
+      deepStrictEqual(
+        resolveDrawingOptions({ drawOptions: ['colz', 'pal75'], palette: 55 }, ['logz', 'pal87'], true),
+        ['logz', 'pal87'],
+      );
+    });
+
+    test('should drop qcg_palette when ignoreDefaults is set and the layout has no palette', () => {
+      deepStrictEqual(resolveDrawingOptions({ drawOptions: ['colz'], palette: 55 }, ['logz'], true), ['logz']);
     });
   });
 };
