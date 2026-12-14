@@ -56,7 +56,9 @@ ignore-scripts=true
 
 - `save-exact=true`: `npm install <package>` records an exact version instead of a `^` range.
 - `ignore-scripts=true`: npm does not run the `preinstall`/`install`/`postinstall` scripts of third-party packages
-  (see [Install scripts](#install-scripts-and-the-test-browser)).
+  (see [Install scripts](#install-scripts-and-the-test-browser)). The CI workflows and the instructions in the
+  documentation also pass `--ignore-scripts` to `npm ci` explicitly, so the rule stays visible and does not depend on
+  this file being picked up (it is only read when npm runs from the project folder).
 - The file must be in the project folder (next to `package.json`). npm does not read an `.npmrc` from a parent
   folder, so one in the repository root would have no effect.
 - `QualityControl` only sets `save-exact=true`, see the exception below.
@@ -71,7 +73,7 @@ The only script these projects need is the one of `puppeteer` (a development dep
 browser ("Chrome for Testing") used by the front-end tests. It is therefore installed explicitly, in CI and locally:
 
 ```bash
-npm ci
+npm ci --ignore-scripts
 npx puppeteer browsers install chrome
 ```
 

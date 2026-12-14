@@ -49,7 +49,7 @@ It communicates with [Control agent](https://github.com/AliceO2Group/Control) ov
 ## Installation
 1. `git clone https://github.com/AliceO2Group/WebUi.git`
 2. `cd WebUi/Control`
-3. `npm ci`
+3. `npm ci --ignore-scripts`
 4. `cp config-default.js config.js`
 5. Modify `config.js` file to set endpoint details (More information in section [Configuration](#configuration))
 6. Start web app: `npm start`
@@ -58,6 +58,7 @@ It communicates with [Control agent](https://github.com/AliceO2Group/Control) ov
 ### Running the tests
 Install scripts of third-party packages are disabled (`ignore-scripts=true` in [`.npmrc`](./.npmrc)), so the browser used by the front-end tests is not downloaded by `npm ci`. Install it once, and again whenever the version of `puppeteer` changes:
 ```bash
+npm ci --ignore-scripts
 npx puppeteer browsers install chrome
 npm test
 ```

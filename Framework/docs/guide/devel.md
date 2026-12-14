@@ -14,7 +14,7 @@ The source code of unit tests is kept in `Backend/test/` and `Frontend/test/` di
 Install scripts of third-party packages are disabled (`ignore-scripts=true` in [`.npmrc`](../../.npmrc)), so Puppeteer does not download a browser when running `npm ci`. Install it once, and again whenever the version of `puppeteer` changes:
 ```bash
 cd Framework
-npm ci
+npm ci --ignore-scripts
 npx puppeteer browsers install chrome
 ```
 The browser is stored in the Puppeteer cache (`~/.cache/puppeteer`, or `PUPPETEER_CACHE_DIR`), outside of the project. To use a browser that is already installed, set `PUPPETEER_EXECUTABLE_PATH` to its executable instead. Without a browser the front-end tests fail with `Could not find Chrome`; back-end tests are not affected. More details in [Dependency Management](../../../documentation/DEPENDENCY_MANAGEMENT.md#install-scripts-and-the-test-browser).
