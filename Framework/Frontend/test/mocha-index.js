@@ -372,6 +372,52 @@ describe('Framework Frontend', function() {
     });
   });
 
+  describe('jsonFetch helpers', function() {
+    it('sends each method and resolves with the parsed body', async () => {
+      const methods = await page.evaluate(async () => [
+        (await jsonGet('/api/ok.json')).ok,
+        (await jsonPost('/api/ok.json', {body: {a: 1}})).ok,
+        (await jsonPut('/api/ok.json', {body: {a: 1}})).ok,
+        (await jsonPatch('/api/ok.json', {body: {a: 1}})).ok,
+        (await jsonDelete('/api/ok.json')).ok,
+      ]);
+      assert.deepStrictEqual(methods, ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
+    });
+
+    it('resolves with null on 204', async () => {
+      assert.strictEqual(await page.evaluate(() => jsonGet('/api/empty.json')), null);
+    });
+
+    it('rejects with a JsonFetchError carrying status and server message', async () => {
+      const error = await page.evaluate(async () => {
+        try {
+          await jsonGet('/api/error.json');
+        } catch (e) {
+          return {isError: e instanceof Error, isJson: e instanceof JsonFetchError, message: e.message, status: e.status};
+        }
+      });
+      assert.deepStrictEqual(error, {isError: true, isJson: true, message: 'Key not found', status: 404});
+    });
+
+    it('rejects with a generic message when the error has no body', async () => {
+      const message = await page.evaluate(() => jsonGet('/api/error-no-body.json').catch((e) => e.message));
+      assert.strictEqual(message, 'Request failed with status 500');
+    });
+
+    it('rejects when a successful response is not valid JSON', async () => {
+      const message = await page.evaluate(() => jsonGet('/api/invalid.json').catch((e) => e.message));
+      assert.strictEqual(message, 'Parsing result from server failed');
+    });
+
+    it('rejects (and does not throw synchronously) when no endpoint is given', async () => {
+      const message = await page.evaluate(() => {
+        const promise = jsonGet('');
+        return promise.catch((e) => e.message);
+      });
+      assert.ok(message.length > 0);
+    });
+  });
+
   describe('BrowserStorage class', function() {
     it('should successfully set (key,value) in localStorage & sessionStorage', async () => {
       const storage = await page.evaluate(async () => {

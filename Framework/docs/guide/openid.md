@@ -13,7 +13,7 @@ Where:
    * `REDIRECT_URI` - Authentication callback
    * `WELL_KNOWN` - So-called "well-known" endpoint defining OpenID configuration
    * [`TIMEOUT`] - OpenID timeout in milliseconds
-   * [`SA_WHITELIST`] - IP address range to accept service accounts from
+   * [`SA_WHITELIST`] - Comma separated list of IP addresses or prefixes to accept service accounts from, e.g. `128.142.202,137.138.1.1` (matched on dot boundary against the last `X-Forwarded-For` entry, default `127.0.0.1`)
    * [`SA_ROLE`] - OpenID role that service account needs to access
 
 ### Config example
