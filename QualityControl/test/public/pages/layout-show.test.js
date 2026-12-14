@@ -323,7 +323,7 @@ export const layoutShowTests = async (url, page, timeout = 5000, testParent) => 
   );
 
   await testParent.test(
-    'should display a preview of the selected object in the sidebar in edit mode',
+    'should display a preview of the selected object in the sidebar in edit mode with correct drawing options',
     { timeout },
     async () => {
       const objectName = 'qc/test/object/1';
@@ -331,6 +331,10 @@ export const layoutShowTests = async (url, page, timeout = 5000, testParent) => 
       await page.locator(`nav [id="object-row-${objectName}"]`).click();
 
       await page.waitForSelector('nav .jsroot-container', { timeout });
+
+      const fingerprint = await page.evaluate(() =>
+        document.querySelector('nav [data-fingerprint-data]').dataset.fingerprintData);
+      strictEqual(fingerprint.slice(fingerprint.indexOf(':') + 1), 'logy;pal55;nostat;f');
 
       await page.locator('#objectSidebarSearch').fill('');
       await page.evaluate(() => model.object.select());
