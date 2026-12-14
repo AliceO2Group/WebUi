@@ -15,6 +15,42 @@
 export const QC_CHECKER_TYPE = 'qualityobject';
 export const OBJECT_TYPE_KEY = '_typename';
 
+const PALETTE_OPTION_REGEX = /^pal\d+$/i;
+
+/**
+ * Whether a drawing option selects a colour palette (e.g. `pal55`, `PAL75`)
+ * @param {string} option - single drawing option
+ * @returns {boolean} - true if the option is a palette option
+ */
+export const isPaletteOption = (option) => PALETTE_OPTION_REGEX.test(option);
+
+/**
+ * Merges the layout's options with the object's own options and keeps exactly one palette.
+ * JSROOT applies the first `PAL` option it finds, so the palette is resolved here instead of relying on merge order.
+ * Palette precedence: layout options, then `palette` (`qcg_palette` metadata), then a palette in `drawOptions`,
+ * then one in `displayHints`. With `ignoreDefaults`, only the layout's options are used.
+ * @param {object} objectOptions - options coming from the object metadata
+ * @param {string[]} [objectOptions.drawOptions] - from `drawoptions` metadata
+ * @param {string[]} [objectOptions.displayHints] - from `displayhints` metadata
+ * @param {number} [objectOptions.palette] - from `qcg_palette` metadata
+ * @param {string[]} layoutOptions - options configured for the object in the layout
+ * @param {boolean} ignoreDefaults - whether the object's own options should be ignored
+ * @returns {string[]} - unique drawing options, with the selected palette (if any) last
+ */
+export function resolveDrawingOptions(
+  { drawOptions = [], displayHints = [], palette } = {},
+  layoutOptions = [],
+  ignoreDefaults = false,
+) {
+  const objectOptions = ignoreDefaults ? [] : [...drawOptions, ...displayHints];
+  const metadataPalette = ignoreDefaults || palette === undefined ? undefined : `pal${palette}`;
+  const selectedPalette = layoutOptions.find(isPaletteOption)
+    ?? metadataPalette
+    ?? objectOptions.find(isPaletteOption);
+  const options = [...layoutOptions, ...objectOptions].filter((option) => !isPaletteOption(option));
+  return Array.from(new Set(selectedPalette ? [...options, selectedPalette] : options));
+}
+
 /**
  * Given a QCObject representation, return if the type of the object is checker
  * @param {object} object - qc object representation as JSON

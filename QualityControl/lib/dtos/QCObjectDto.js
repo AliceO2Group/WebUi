@@ -16,6 +16,9 @@ import { getDateAsTimestamp } from './../../common/library/utils/dateTimeFormat.
 import { CCDB_RESPONSE_BODY_KEYS, CCDB_RESPONSE_HEADER_KEYS as HEAD } from './../services/ccdb/CcdbConstants.js';
 
 const { VALID_FROM, PATH, CREATED } = CCDB_RESPONSE_BODY_KEYS;
+// JSROOT: 1-9 grey, 10-50 default, 51-113 named palettes; 0 and > 113 fall back to its default
+const MIN_PALETTE_ID = 1;
+const MAX_PALETTE_ID = 113;
 
 /**
  * QC Object data type object Class
@@ -36,8 +39,26 @@ export default class QCObjectDto {
 
     this.drawingOptions = undefined;
     this.displayHints = undefined;
+    this.palette = undefined;
 
     this.root = {};
+  }
+
+  /**
+   * Only accepts a trimmed integer within the palette ids supported by JSROOT
+   * @param {string} raw - raw `qcg_palette` value
+   * @returns {number | undefined} - returns palette integer or undefined if missing or invalid
+   */
+  static parsePalette(raw) {
+    if (typeof raw !== 'string') {
+      return undefined;
+    }
+    const trimmed = raw.trim();
+    if (!/^\d+$/.test(trimmed)) {
+      return undefined;
+    }
+    const palette = Number(trimmed);
+    return palette >= MIN_PALETTE_ID && palette <= MAX_PALETTE_ID ? palette : undefined;
   }
 
   /**
@@ -83,6 +104,7 @@ export default class QCObjectDto {
       size: item?.size,
       drawOptions: item?.drawoptions?.split(' ') ?? [],
       displayHints: item?.displayhints?.split(' ') ?? [],
+      palette: QCObjectDto.parsePalette(item?.qcg_palette),
       etag: item?.etag,
       runNumber: item?.runnumber,
       runType: item?.runtype ?? item?.run_type,

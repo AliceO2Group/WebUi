@@ -17,6 +17,7 @@ import { isOnLeftSideOfViewport } from '../../../common/utils.js';
 import { defaultRowAttributes, qcObjectInfoPanel } from './../../../common/object/objectInfoCard.js';
 import { h, iconResizeBoth, info } from '/js/src/index.js';
 import { downloadRootImageDropdown } from '../../../common/downloadRootImageDropdown.js';
+import { resolveDrawingOptions } from '../../../library/qcObject/utils.js';
 
 /**
  * Builds 2 actionable buttons which are to be placed on top of a JSROOT plot
@@ -36,10 +37,7 @@ export const objectInfoResizePanel = (model, tabObject) => {
     .forEach(([key, value]) => {
       uri += `&${key}=${encodeURI(value)}`;
     });
-  const { displayHints = [], drawOptions = [] } = objectRemoteData?.payload ?? {};
-  const toUseDrawingOptions = Array.from(new Set(ignoreDefaults
-    ? drawingOptions
-    : [...drawingOptions, ...displayHints, ...drawOptions]));
+  const toUseDrawingOptions = resolveDrawingOptions(objectRemoteData?.payload, drawingOptions, ignoreDefaults);
   const visibility = object.getExtraObjectData(tabObject.id)?.saveImageDropdownOpen ? 'visible' : 'hidden';
   return h('.text-right.resize-element.item-action-row.flex-row.g1', {
     style: `visibility: ${visibility}; padding: .25rem .25rem 0rem .25rem;`,
