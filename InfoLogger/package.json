@@ -43,7 +43,5 @@
     "puppeteer": "26.0.0",
     "sinon": "22.1.0"
   },
-  "bundleDependencies": [
-    "@aliceo2/web-ui"
-  ]
+  "bundleDependencies": true
 }

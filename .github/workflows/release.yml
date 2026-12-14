@@ -68,6 +68,11 @@ jobs:
       run:  echo "tgz_name=$(npm pack)" >> $GITHUB_OUTPUT
       working-directory: ${{ needs.deploy-npm-module.outputs.PROJECT }}
       id: tgz
+    - name: Verify the tarball installs without access to the npm registry
+      env:
+        PROJECT: ${{ needs.deploy-npm-module.outputs.PROJECT }}
+        TARBALL: ${{ steps.tgz.outputs.tgz_name }}
+      run: .github/scripts/verify-offline-install.sh "$PROJECT/$TARBALL"
     - name: Upload tarball to release assets via GH HTTP API
       working-directory: ${{ needs.deploy-npm-module.outputs.PROJECT }}
       env:
