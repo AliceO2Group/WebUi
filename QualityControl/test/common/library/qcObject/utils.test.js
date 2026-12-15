@@ -149,6 +149,18 @@ export const commonLibraryQcObjectUtilsTestSuite = () => {
         expected: ['colz', 'logz', 'pal75'],
       },
       {
+        title: 'let a layout palette prevail over a legacy palette when qcg_palette is not set',
+        object: { drawOptions: ['colz', 'pal75'], displayHints: ['pal87'] },
+        layout: ['pal55'],
+        expected: ['colz', 'pal55'],
+      },
+      {
+        title: 'remove options duplicated between drawOptions and displayHints',
+        object: { drawOptions: ['colz', 'logz'], displayHints: ['logz'] },
+        layout: [],
+        expected: ['colz', 'logz'],
+      },
+      {
         title: 'return no options when there are none',
         object: undefined,
         layout: undefined,
@@ -171,6 +183,13 @@ export const commonLibraryQcObjectUtilsTestSuite = () => {
 
     test('should drop qcg_palette when ignoreDefaults is set and the layout has no palette', () => {
       deepStrictEqual(mergeDrawingOptionsByPriority({ drawOptions: ['colz'], palette: 55 }, ['logz'], true), ['logz']);
+    });
+
+    test('should drop palettes in drawOptions and displayHints when ignoreDefaults is set', () => {
+      deepStrictEqual(
+        mergeDrawingOptionsByPriority({ drawOptions: ['colz', 'pal75'], displayHints: ['pal87'] }, ['logz'], true),
+        ['logz'],
+      );
     });
   });
 };
