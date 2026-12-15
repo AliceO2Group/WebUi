@@ -37,7 +37,7 @@ export const isPaletteOption = (option) => PALETTE_OPTION_REGEX.test(option);
  * @param {boolean} ignoreDefaults - whether the object's own options should be ignored
  * @returns {string[]} - unique drawing options, with the selected palette (if any) last
  */
-export function resolveDrawingOptions(
+export function mergeDrawingOptionsByPriority(
   { drawOptions = [], displayHints = [], palette } = {},
   layoutDisplayOptions = [],
   ignoreDefaults = false,
