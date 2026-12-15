@@ -4,6 +4,7 @@ on:
     paths:
       - 'InfoLogger/**/*'
       - '.github/workflows/infologger.yml'
+      - '.github/scripts/verify-offline-install.sh'
   push:
     branches:
       - 'main'
@@ -22,7 +23,9 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '22.x'
-      - run: (cd InfoLogger; npm ci )
+      - run: (cd InfoLogger; npm ci --ignore-scripts )
+      - name: Install browser for front-end tests (install scripts are disabled)
+        run: (cd InfoLogger; npx puppeteer browsers install chrome)
       - run: (cd InfoLogger; npm test )
   coverage:
     name: Tests & coverage on ubuntu-latest
@@ -33,12 +36,26 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22.x'
-      - run: (cd InfoLogger; npm ci )
+      - run: (cd InfoLogger; npm ci --ignore-scripts )
+      - name: Install browser for front-end tests (install scripts are disabled)
+        run: (cd InfoLogger; npx puppeteer browsers install chrome)
       - run: (cd InfoLogger; npm run coverage )
-      - run: (cd InfoLogger; ./node_modules/.bin/nyc report --reporter=text-lcov > coverage.lcov)
+      - run: (cd InfoLogger; ./node_modules/.bin/c8 report --reporter=text-lcov > coverage.lcov)
       - name: Send codecov report for InfoLogger
         uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           flags: infologger
           fail_ci_if_error: true
+  self-contained-package:
+    name: Package of InfoLogger installs without the npm registry
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22.x'
+      - run: (cd InfoLogger; npm ci --omit=dev --ignore-scripts)
+      - run: .github/scripts/verify-offline-install.sh InfoLogger

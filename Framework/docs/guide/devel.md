@@ -10,6 +10,15 @@ Source code should be covered by unit tests and/or integration tests. The follow
 
 The source code of unit tests is kept in `Backend/test/` and `Frontend/test/` directories. The filename should prefixed with `mocha-`.
 
+### Browser for the front-end tests
+Install scripts of third-party packages are disabled (`ignore-scripts=true` in [`.npmrc`](../../.npmrc)), so Puppeteer does not download a browser when running `npm ci`. Install it once, and again whenever the version of `puppeteer` changes:
+```bash
+cd Framework
+npm ci --ignore-scripts
+npx puppeteer browsers install chrome
+```
+The browser is stored in the Puppeteer cache (`~/.cache/puppeteer`, or `PUPPETEER_CACHE_DIR`), outside of the project. To use a browser that is already installed, set `PUPPETEER_EXECUTABLE_PATH` to its executable instead. Without a browser the front-end tests fail with `Could not find Chrome`; back-end tests are not affected. More details in [Dependency Management](../../../documentation/DEPENDENCY_MANAGEMENT.md#install-scripts-and-the-test-browser).
+
 ## Linting
 The project uses [ESLint](http://eslint.org) to validate JavaScript syntax and coding style. The rules are defined in `.eslint` file and follow O<sup>2</sup> JavaScript Coding Guideline.
 

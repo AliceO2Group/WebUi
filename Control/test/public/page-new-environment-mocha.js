@@ -418,7 +418,7 @@ describe('`pageNewEnvironment` test-suite', async () => {
   });
 
   it('should successfully have a list of FLPs after detector selection', async () => {
-    assert.ok(apricotCalls['getHostInventory']);
+    assert.ok(apricotCalls['getHostsForDetectors']);
     const flps = await page.evaluate(() => window.model.workflow.flpSelection.list.payload);
     assert.deepStrictEqual(flps, ['ali-flp-22', 'ali-flp-23']);
   });

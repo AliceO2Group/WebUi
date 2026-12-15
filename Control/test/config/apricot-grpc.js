@@ -37,9 +37,13 @@ const apricotGRPCServer = (config) => {
       calls['listDetectors'] = true;
       callback(null, {detectors: ['MID', 'DCS', 'ODC']});
     },
-    getHostInventory(call, callback) {
-      calls['getHostInventory'] = true;
-      callback(null, {hosts: ['ali-flp-22', 'ali-flp-23']});
+    getHostsForDetectors(call, callback) {
+      calls['getHostsForDetectors'] = true;
+      const hostsByDetector = {};
+      for (const detector of call.request.detectors) {
+        hostsByDetector[detector] = {hosts: ['ali-flp-22', 'ali-flp-23']};
+      }
+      callback(null, {hostsByDetector}); // camelCase since the mock server loads the proto with keepCase: false
     },
     setRuntimeEntry(call, callback) {
       calls['setRuntimeEntry'] = true;

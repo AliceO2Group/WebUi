@@ -327,17 +327,22 @@ export const layoutShowTests = async (url, page, timeout = 5000, testParent) => 
     { timeout },
     async () => {
       const objectName = 'qc/test/object/1';
-      await page.type('#objectSidebarSearch', objectName);
-      await page.locator(`nav [id="object-row-${objectName}"]`).click();
+      try {
+        await page.locator('#objectSidebarSearch').setTimeout(1000).fill(objectName);
+        await page.locator(`nav [id="object-row-${objectName}"]`).setTimeout(1000).click();
 
-      await page.waitForSelector('nav .jsroot-container', { timeout });
+        const selectedObjectName = await page.evaluate(() => window.model.object.selected?.name);
+        strictEqual(selectedObjectName, objectName);
 
-      const fingerprint = await page.evaluate(() =>
+        await page.locator('nav .jsroot-container svg').setTimeout(1000).wait();
+
+        const fingerprint = await page.evaluate(() =>
         document.querySelector('nav [data-fingerprint-data]').dataset.fingerprintData);
-      strictEqual(fingerprint.slice(fingerprint.indexOf(':') + 1), 'logy;pal55;nostat;f');
-
-      await page.locator('#objectSidebarSearch').fill('');
-      await page.evaluate(() => model.object.select());
+        strictEqual(fingerprint.slice(fingerprint.indexOf(':') + 1), 'logy;pal55;nostat;f');
+      } finally {
+        await page.locator('#objectSidebarSearch').setTimeout(1000).fill('');
+        await page.evaluate(() => model.object.select());
+      }
     },
   );
 
