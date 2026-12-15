@@ -24,6 +24,7 @@ const path = require('path');
 const url = require('url');
 const { LogManager } = require('../log/LogManager');
 const { buildUrl } = require('./buildUrl.js');
+const { UnauthorizedAccessError } = require('../errors/UnauthorizedAccessError.js');
 
 /**
  * HTTPS server verifies identity using OpenID Connect and provides REST API.
@@ -56,7 +57,10 @@ class HttpServer {
     if (connectIdConfig) {
       this.openid = new OpenId(connectIdConfig);
       this.openid.createIssuer().catch(() => process.exit(1));
-      this.ipAddressWhitelist = !connectIdConfig.sa_whitelist ? '127.0.0.1' : connectIdConfig.sa_whitelist;
+      this.ipAddressWhitelist = (connectIdConfig.sa_whitelist || '127.0.0.1')
+        .split(',')
+        .map((entry) => entry.trim())
+        .filter((entry) => entry.length > 0);
       this.serviceAccountRole = !connectIdConfig.sa_role ? 'service-account' : connectIdConfig.sa_role;
     }
     this.specifyRoutes();
@@ -142,13 +146,13 @@ class HttpServer {
   /**
    * Configures Helmet rules to increase web app security
    * @param {object} config - configuration of HTTP server
-   * @param {string} config.hostname whitelisted hostname for websocket connection
-   * @param {number} config.port secure port number
-   * @param {list} config.iframeCsp list of URLs for frame-src CSP
-   * @param {boolean} config.allow allow unsafe-eval in CSP
-   * @param {boolean} config.allowIframeCsp allow iframe embedding from given URLs
+   * @param {string} config.hostname - whitelisted hostname for websocket connection
+   * @param {number} config.port - secure port number
+   * @param {string[]} [config.iframeCsp] - list of URLs for frame-src CSP
+   * @param {boolean} [config.allow] - allow unsafe-eval in CSP
+   * @param {boolean} [config.allowBlobImages] - allow blob: URLs in img-src
    */
-  configureHelmet({ hostname, port, iframeCsp = [], allow = false, allowIframeCsp = false }) {
+  configureHelmet({ hostname, port, iframeCsp = [], allow = false, allowBlobImages = false }) {
     // Sets "X-Frame-Options: DENY" (doesn't allow to be in any iframe)
     this.app.use(helmet.frameguard({ action: 'deny' }));
     // Sets "Strict-Transport-Security: max-age=5184000 (60 days) (stick to HTTPS)
@@ -163,12 +167,13 @@ class HttpServer {
     this.app.use(helmet.hidePoweredBy());
     // Disable DNS prefetching
     this.app.use(helmet.dnsPrefetchControl());
+
     // Disables external resources
     this.app.use(helmet.contentSecurityPolicy({
       directives: {
         /* eslint-disable */
         defaultSrc: ["'self'", "data:", hostname + ':*'],
-        ...(allowIframeCsp && { imgSrc: ["'self'", "data:", "blob:"] }),
+        ...(allowBlobImages && { imgSrc: ["'self'", "data:", "blob:"] }),
         scriptSrc: ["'self'", ...(allow ? ["'unsafe-eval'"] : [])],
         styleSrc: ["'self'", "'unsafe-inline'"],
         connectSrc: ["'self'", 'http://' + hostname + ':' + port, 'https://' + hostname, 'wss://' + hostname, 'ws://' + hostname + ':' + port],
@@ -239,15 +244,15 @@ class HttpServer {
       this.logger.trace(err);
 
       if (process.env.NODE_ENV === 'development') {
-        res.status(500).json({
-          error: err,
-        });
-      } else {
-        res.status(500).json({
-          error: '500 - Server error',
-          message: 'Something went wrong, please try again or contact an administrator.',
+        return res.status(500).json({
+          error: { name: err.name, message: err.message ?? String(err), stack: err.stack },
         });
       }
+
+      res.status(500).json({
+        error: '500 - Server error',
+        message: 'Something went wrong, please try again or contact an administrator.',
+      });
     });
 
     // Error handler when a controller crashes
@@ -439,23 +444,33 @@ class HttpServer {
 
   /**
    * Permit service accounts that holds given role and access from restricted IP address rage
+   * `sa_whitelist` is a comma separated list of IP addresses or prefixes (e.g. '128.142.202,137.138.1.1')
+   * Only the last entry of 'X-Forwarded-For' is checked as it is the one set by the trusted reverse proxy (nginx),
+   * earlier entries can be forged by the client
    * @param {object} details Account details from unser info endpoint
    * @param {string} headers HTTP headers including 'X-Forwarded-For' that is actual client IP address set by nginx
-   * @throws {Error} When service account is not allowed to access
+   * @throws {UnauthorizedAccessError} When service account is not allowed to access
    * @returns true if service account has permission to access the app, false when this is normal account
    */
   isAuthorizedServiceAccount(details, headers) {
     if ('cern_person_id' in details) {
       return false;
     }
-    if ('x-forwarded-for' in headers) {
-      const forwarded = headers['x-forwarded-for'];
-      if (details.cern_roles.includes(this.serviceAccountRole) && forwarded.includes(this.ipAddressWhitelist)) {
-        this.logger.infoMessage(`Authorized service account ${details.cern_upn} from IP address: ${forwarded}`);
-        return true;
-      }
+    const { cern_upn: upn } = details;
+    if (!('x-forwarded-for' in headers)) {
+      throw new UnauthorizedAccessError(`Unauthorized service account ${upn}: missing x-forwarded-for header`);
     }
-    throw new Error('Unauthorized service account');
+    if (!details.cern_roles?.includes(this.serviceAccountRole)) {
+      throw new UnauthorizedAccessError(`Unauthorized service account ${upn}: missing role ${this.serviceAccountRole}`);
+    }
+    const lastIP = String(headers['x-forwarded-for']).split(',').pop().trim();
+    const allowed = this.ipAddressWhitelist.some((entry) => lastIP === entry || lastIP.startsWith(`${entry}.`));
+    if (!allowed) {
+      const whitelist = this.ipAddressWhitelist.join(', ');
+      throw new UnauthorizedAccessError(`Unauthorized service account ${upn}: IP ${lastIP} not in whitelist [${whitelist}]`);
+    }
+    this.logger.infoMessage(`Authorized service account ${upn} from IP address: ${lastIP}`);
+    return true;
   }
 
   /**

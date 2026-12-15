@@ -24,6 +24,13 @@ http.addStaticPath(path.join(__dirname, 'public'));
 
 http.post('/ok.json', replyWithOk);
 http.get('/ok.json', replyWithOk);
+http.put('/ok.json', replyWithOk);
+http.patch('/ok.json', replyWithOk);
+http.delete('/ok.json', replyWithOk);
+http.get('/empty.json', (req, res) => res.status(204).end());
+http.get('/error.json', (req, res) => res.status(404).json({ message: 'Key not found' }));
+http.get('/error-no-body.json', (req, res) => res.status(500).end());
+http.get('/invalid.json', (req, res) => res.status(200).type('json').send('not json'));
 
 /**
  * Reply for API calls

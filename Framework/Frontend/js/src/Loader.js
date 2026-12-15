@@ -36,6 +36,10 @@ class AjaxResult {
 
 /**
  * Network loader, count current requests, handle errors, make ajax requests
+ * @deprecated Do not use for new code, `Loader` is tied to `Observable` and its `AjaxResult` never rejects, which does not
+ * fit modern data-fetching patterns. Use the `jsonGet`, `jsonPost`, `jsonPut`, `jsonPatch`, `jsonDelete` and `jsonFetch`
+ * helpers instead, they resolve with the data and reject with a `JsonFetchError`.
+ * @see {@link jsonFetch}
  * @extends Observable
  */
 class Loader extends Observable {
