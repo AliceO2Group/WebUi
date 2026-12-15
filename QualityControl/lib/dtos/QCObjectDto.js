@@ -50,15 +50,9 @@ export default class QCObjectDto {
    * @returns {number | undefined} - returns palette integer or undefined if missing or invalid
    */
   static parsePalette(raw) {
-    if (typeof raw !== 'string') {
-      return undefined;
-    }
-    const trimmed = raw.trim();
-    if (!/^\d+$/.test(trimmed)) {
-      return undefined;
-    }
-    const palette = Number(trimmed);
-    return palette >= MIN_PALETTE_ID && palette <= MAX_PALETTE_ID ? palette : undefined;
+    const palette = Number(raw);
+    const isNumberInRange = Number.isInteger(palette) && palette >= MIN_PALETTE_ID && palette <= MAX_PALETTE_ID;
+    return isNumberInRange ? palette : undefined;
   }
 
   /**
