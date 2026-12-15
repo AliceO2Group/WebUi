@@ -203,6 +203,10 @@ export const layoutShowTests = async (url, page, timeout = 5000, testParent) => 
     { timeout },
     async () => {
       await page.click('button.btn[title*="View details"]');
+      await page.waitForFunction(
+        () => document.querySelector('#subcanvas .dropdown-menu')?.style.left === '0.1em',
+        { timeout },
+      );
       const leftStyle = await page.evaluate(() => document.querySelector('#subcanvas .dropdown-menu').style.left);
 
       strictEqual(leftStyle, '0.1em');
