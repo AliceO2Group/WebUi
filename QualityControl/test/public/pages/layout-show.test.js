@@ -328,22 +328,15 @@ export const layoutShowTests = async (url, page, timeout = 5000, testParent) => 
     async () => {
       const objectName = 'qc/test/object/1';
       try {
-        await page.locator('#objectSidebarSearch').fill(objectName);
+        await page.locator('#objectSidebarSearch').setTimeout(1000).fill(objectName);
         await page.locator(`nav [id="object-row-${objectName}"]`).setTimeout(1000).click();
 
-        await page.waitForFunction(
-          (name) => window.model.object.selected?.name === name,
-          { timeout: 1000 },
-          objectName,
-        ).catch(() => { });
         const selectedObjectName = await page.evaluate(() => window.model.object.selected?.name);
         strictEqual(selectedObjectName, objectName);
 
-        const isPlotDisplayed = await page.waitForSelector('nav .jsroot-container svg', { timeout: 1000 })
-          .then(() => true, () => false);
-        ok(isPlotDisplayed);
+        await page.locator('nav .jsroot-container svg').setTimeout(1000).wait();
       } finally {
-        await page.locator('#objectSidebarSearch').fill('');
+        await page.locator('#objectSidebarSearch').setTimeout(1000).fill('');
         await page.evaluate(() => model.object.select());
       }
     },
