@@ -43,12 +43,25 @@ export function mergeDrawingOptionsByPriority(
   ignoreDefaults = false,
 ) {
   const objectOptions = ignoreDefaults ? [] : [...drawOptions, ...displayHints];
-  const metadataPalette = ignoreDefaults || palette === undefined ? undefined : `pal${palette}`;
-  const selectedPalette = layoutDisplayOptions.find(isPaletteOption)
-    ?? metadataPalette
-    ?? objectOptions.find(isPaletteOption);
+  const objectPalette = objectOptions.find(isPaletteOption);
+
+  const layoutPalette = layoutDisplayOptions.find(isPaletteOption);
+  const qcgPalette = ignoreDefaults || palette === undefined ? undefined : `pal${palette}`;
+
+  let selectedPalette = undefined;
+  if (layoutPalette) {
+    selectedPalette = layoutPalette;
+  } else if (qcgPalette) {
+    selectedPalette = qcgPalette;
+  } else if (objectPalette) {
+    selectedPalette = objectPalette;
+  }
+
   const options = [...layoutDisplayOptions, ...objectOptions].filter((option) => !isPaletteOption(option));
-  return Array.from(new Set(selectedPalette ? [...options, selectedPalette] : options));
+
+  const uniqueOptions = [...new Set(options)];
+
+  return selectedPalette ? [...uniqueOptions, selectedPalette] : uniqueOptions;
 }
 
 /**
