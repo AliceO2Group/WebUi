@@ -246,6 +246,8 @@ export const objectTreePageTests = async (url, page, timeout = 5000, testParent)
     async () => {
       const objectName = 'qc/test/object/1';
       try {
+        // Start with nothing selected, so the svg waited on below is from this draw, not the earlier one
+        await page.evaluate(() => window.model.object.select());
         await page.locator('#searchObjectTree').setTimeout(1000).fill(objectName);
         await page.locator(`section [id="object-row-${objectName}"]`).setTimeout(1000).click();
 
