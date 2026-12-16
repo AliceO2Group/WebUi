@@ -31,7 +31,7 @@ import { resizableDivider } from '../common/resizableDivider.js';
 import { downloadRootImageDropdown } from '../common/downloadRootImageDropdown.js';
 import { SortDirectionsEnum } from '../common/enums/columnSort.enum.js';
 import { sortableTableHead } from '../common/sortButton.js';
-import { resolveDrawingOptions } from '../library/qcObject/utils.js';
+import { mergeDrawingOptionsByPriority } from '../library/qcObject/utils.js';
 
 /**
  * Shows a page to explore though a tree of objects with a preview on the right if clicked
@@ -117,7 +117,7 @@ function objectPanel(model) {
 const drawPlot = (model, object) => {
   const { name, qcObject, validFrom, id } = object;
   const { root } = qcObject;
-  const drawingOptions = resolveDrawingOptions(model.object.objects[name]?.payload, ['stat']);
+  const drawingOptions = mergeDrawingOptionsByPriority(object, ['stat']);
   const href = validFrom ?
     `?page=objectView&objectName=${name}&ts=${validFrom}&id=${id}`
     : `?page=objectView&objectName=${name}`;

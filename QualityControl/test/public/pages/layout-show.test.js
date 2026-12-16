@@ -357,7 +357,7 @@ export const layoutShowTests = async (url, page, timeout = 5000, testParent) => 
         await page.locator('nav .jsroot-container svg').setTimeout(1000).wait();
 
         const fingerprint = await page.evaluate(() =>
-        document.querySelector('nav [data-fingerprint-data]').dataset.fingerprintData);
+          document.querySelector('nav [data-fingerprint-data]').dataset.fingerprintData);
         strictEqual(fingerprint.slice(fingerprint.indexOf(':') + 1), 'logy;pal55;nostat;f');
       } finally {
         await page.locator('#objectSidebarSearch').setTimeout(1000).fill('');

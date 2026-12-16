@@ -17,7 +17,7 @@ import { spinner } from '../../../common/spinner.js';
 import { draw } from '../../../common/object/draw.js';
 import { iconCaretBottom, iconCaretRight, iconBarChart } from '/js/src/icons.js';
 import virtualTable from '../../../object/virtualTable.js';
-import { resolveDrawingOptions } from '../../../library/qcObject/utils.js';
+import { mergeDrawingOptionsByPriority } from '../../../library/qcObject/utils.js';
 
 /**
  * Tree of object, searchable, inside the sidebar. Used to find objects and add them inside a layout
@@ -45,7 +45,7 @@ export default (model) =>
             ? virtualTable(model, 'side', objectsToDisplay)
             : h('.scroll-y', treeTable(model)),
         ]),
-        objectRemoteData && objectPreview(selectedObject?.name, objectRemoteData),
+        objectRemoteData && objectPreview(model, selectedObject?.name, objectRemoteData),
       ];
     },
     Failure: (error) => h('.f6.danger.flex-column.text-center', [
@@ -189,19 +189,21 @@ const leafRow = (model, sideTree, level) => {
 /**
  * Shows a JSROOT plot of selected object inside the tree of sidebar allowing the user to preview object and decide
  * if it should be added to layout
+ * @param {Model} model - root model of the application
  * @param {string} name - name of the selected object
  * @param {QcObjectRemoteData} objectRemoteData - RemoteData of the selected object
- * @returns {vnode} - virtual node element
+ * @returns {vnode|null} - virtual node element, or null if there is no selected object
  */
-function objectPreview(name, objectRemoteData = null) {
-  const drawingOptions = resolveDrawingOptions(objectRemoteData?.payload);
-  return objectRemoteData
-    ? h(
-      '.bg-white',
-      { style: 'height: 20em' },
-      draw(objectRemoteData, {}, drawingOptions, (error) => {
-        model.object.invalidObject(name, error.message);
-      }),
-    )
-    : null;
+function objectPreview(model, name, objectRemoteData = null) {
+  if (!objectRemoteData) {
+    return null;
+  }
+  const drawingOptions = mergeDrawingOptionsByPriority(objectRemoteData.payload);
+  return h(
+    '.bg-white',
+    { style: 'height: 20em' },
+    draw(objectRemoteData, {}, drawingOptions, (error) => {
+      model.object.invalidObject(name, error.message);
+    }),
+  );
 }
