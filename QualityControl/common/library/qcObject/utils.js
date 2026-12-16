@@ -33,22 +33,35 @@ export const isPaletteOption = (option) => PALETTE_OPTION_REGEX.test(option);
  * @param {string[]} [objectOptions.drawOptions] - from `drawoptions` metadata
  * @param {string[]} [objectOptions.displayHints] - from `displayhints` metadata
  * @param {number} [objectOptions.palette] - from `qcg_palette` metadata
- * @param {string[]} layoutOptions - options configured for the object in the layout
+ * @param {string[]} layoutDisplayOptions - options configured for the object in the layout
  * @param {boolean} ignoreDefaults - whether the object's own options should be ignored
  * @returns {string[]} - unique drawing options, with the selected palette (if any) last
  */
-export function resolveDrawingOptions(
+export function mergeDrawingOptionsByPriority(
   { drawOptions = [], displayHints = [], palette } = {},
-  layoutOptions = [],
+  layoutDisplayOptions = [],
   ignoreDefaults = false,
 ) {
   const objectOptions = ignoreDefaults ? [] : [...drawOptions, ...displayHints];
-  const metadataPalette = ignoreDefaults || palette === undefined ? undefined : `pal${palette}`;
-  const selectedPalette = layoutOptions.find(isPaletteOption)
-    ?? metadataPalette
-    ?? objectOptions.find(isPaletteOption);
-  const options = [...layoutOptions, ...objectOptions].filter((option) => !isPaletteOption(option));
-  return Array.from(new Set(selectedPalette ? [...options, selectedPalette] : options));
+  const objectPalette = objectOptions.find(isPaletteOption);
+
+  const layoutPalette = layoutDisplayOptions.find(isPaletteOption);
+  const qcgPalette = ignoreDefaults || palette === undefined ? undefined : `pal${palette}`;
+
+  let selectedPalette = undefined;
+  if (layoutPalette) {
+    selectedPalette = layoutPalette;
+  } else if (qcgPalette) {
+    selectedPalette = qcgPalette;
+  } else if (objectPalette) {
+    selectedPalette = objectPalette;
+  }
+
+  const options = [...layoutDisplayOptions, ...objectOptions].filter((option) => !isPaletteOption(option));
+
+  const uniqueOptions = [...new Set(options)];
+
+  return selectedPalette ? [...uniqueOptions, selectedPalette] : uniqueOptions;
 }
 
 /**

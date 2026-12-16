@@ -14,7 +14,7 @@
 
 import { h } from '/js/src/index.js';
 import { draw } from '../../common/object/draw.js';
-import { resolveDrawingOptions } from '../../library/qcObject/utils.js';
+import { mergeDrawingOptionsByPriority } from '../../library/qcObject/utils.js';
 import { iconArrowLeft, iconArrowTop } from '/js/src/icons.js';
 import { minimalObjectInfo } from './panels/minimalObjectInfo.js';
 import { objectInfoResizePanel } from './panels/objectInfoResizePanel.js';
@@ -203,7 +203,7 @@ const drawComponent = (model, tabObject) => {
 
   const objectFromQcdbAsRemoteData = model?.object?.objects?.[name] ?? {};
   const toUseDrawingOptions =
-    resolveDrawingOptions(objectFromQcdbAsRemoteData?.payload, drawingOptions, ignoreDefaults);
+    mergeDrawingOptionsByPriority(objectFromQcdbAsRemoteData?.payload, drawingOptions, ignoreDefaults);
   const lastModified = model.object.getLastModifiedByName(name);
   const runNumber = model.object.getRunNumberByName(name);
   return h('', {

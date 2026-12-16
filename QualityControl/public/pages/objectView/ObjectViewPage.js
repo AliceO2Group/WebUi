@@ -21,7 +21,7 @@ import { defaultRowAttributes, qcObjectInfoPanel } from '../../common/object/obj
 import { downloadButton } from '../../common/downloadButton.js';
 import { visibilityToggleButton } from '../../common/visibilityButton.js';
 import { downloadRootImageDropdown } from '../../common/downloadRootImageDropdown.js';
-import { resolveDrawingOptions } from '../../library/qcObject/utils.js';
+import { mergeDrawingOptionsByPriority } from '../../library/qcObject/utils.js';
 
 /**
  * Shows a page to view an object on the whole page
@@ -52,7 +52,7 @@ const objectPlotAndInfo = (objectViewModel) =>
         layoutDisplayOptions = [],
         versions,
       } = qcObject;
-      const drawingOptions = resolveDrawingOptions(qcObject, layoutDisplayOptions, ignoreDefaults);
+      const drawingOptions = mergeDrawingOptionsByPriority(qcObject, layoutDisplayOptions, ignoreDefaults);
       const isObjectInfoVisible = objectViewModel.objectInfoVisible;
 
       return h('.w-100.h-100.flex-column.scroll-off#ObjectPlot', [

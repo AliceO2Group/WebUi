@@ -101,7 +101,7 @@
           "h": 1,
           "w": 1,
           "name": "qc/test/object/1",
-          "options": [],
+          "options": ["gridx", "pal57"],
           "autoSize": false,
           "ignoreDefaults": false
          },
@@ -112,9 +112,9 @@
           "h": 1,
           "w": 1,
           "name": "qc/test/object/1",
-          "options": [],
+          "options": ["logz"],
           "autoSize": false,
-          "ignoreDefaults": false
+          "ignoreDefaults": true
          }
         ],
         "columns": 2

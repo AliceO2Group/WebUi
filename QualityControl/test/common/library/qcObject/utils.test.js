@@ -20,7 +20,7 @@ import {
   OBJECT_TYPE_KEY,
   generateDrawingOptionList,
   parseObjects,
-  resolveDrawingOptions,
+  mergeDrawingOptionsByPriority,
 } from './../../../../common/library/qcObject/utils.js';
 import QCObjectDto from '../../../../lib/dtos/QCObjectDto.js';
 
@@ -104,7 +104,7 @@ export const commonLibraryQcObjectUtilsTestSuite = () => {
     });
   });
 
-  suite('resolveDrawingOptions - test suite', () => {
+  suite('mergeDrawingOptionsByPriority - test suite', () => {
     const cases = [
       {
         title: 'merge layout options before object options',
@@ -149,6 +149,18 @@ export const commonLibraryQcObjectUtilsTestSuite = () => {
         expected: ['colz', 'logz', 'pal75'],
       },
       {
+        title: 'let a layout palette prevail over a legacy palette when qcg_palette is not set',
+        object: { drawOptions: ['colz', 'pal75'], displayHints: ['pal87'] },
+        layout: ['pal55'],
+        expected: ['colz', 'pal55'],
+      },
+      {
+        title: 'remove options duplicated between drawOptions and displayHints',
+        object: { drawOptions: ['colz', 'logz'], displayHints: ['logz'] },
+        layout: [],
+        expected: ['colz', 'logz'],
+      },
+      {
         title: 'return no options when there are none',
         object: undefined,
         layout: undefined,
@@ -158,19 +170,26 @@ export const commonLibraryQcObjectUtilsTestSuite = () => {
 
     cases.forEach(({ title, object, layout, expected }) => {
       test(`should ${title}`, () => {
-        deepStrictEqual(resolveDrawingOptions(object, layout), expected);
+        deepStrictEqual(mergeDrawingOptionsByPriority(object, layout), expected);
       });
     });
 
     test('should use only layout options, including its palette, when ignoreDefaults is set', () => {
       deepStrictEqual(
-        resolveDrawingOptions({ drawOptions: ['colz', 'pal75'], palette: 55 }, ['logz', 'pal87'], true),
+        mergeDrawingOptionsByPriority({ drawOptions: ['colz', 'pal75'], palette: 55 }, ['logz', 'pal87'], true),
         ['logz', 'pal87'],
       );
     });
 
     test('should drop qcg_palette when ignoreDefaults is set and the layout has no palette', () => {
-      deepStrictEqual(resolveDrawingOptions({ drawOptions: ['colz'], palette: 55 }, ['logz'], true), ['logz']);
+      deepStrictEqual(mergeDrawingOptionsByPriority({ drawOptions: ['colz'], palette: 55 }, ['logz'], true), ['logz']);
+    });
+
+    test('should drop palettes in drawOptions and displayHints when ignoreDefaults is set', () => {
+      deepStrictEqual(
+        mergeDrawingOptionsByPriority({ drawOptions: ['colz', 'pal75'], displayHints: ['pal87'] }, ['logz'], true),
+        ['logz'],
+      );
     });
   });
 };

@@ -39,6 +39,22 @@ export const layoutShowTests = async (url, page, timeout = 5000, testParent) => 
   );
 
   await testParent.test(
+    'should draw each object with its layout drawing options merged with its own, respecting ignoreDefaults',
+    { timeout },
+    async () => {
+      await page.waitForFunction(
+        () => document.querySelectorAll('#subcanvas [data-fingerprint-data]').length === 2,
+        { timeout },
+      );
+      const drawingOptions = await page.evaluate(() =>
+        [...document.querySelectorAll('#subcanvas [data-fingerprint-data]')].map(({ dataset }) =>
+          dataset.fingerprintData.slice(dataset.fingerprintData.indexOf(':') + 1)));
+
+      deepStrictEqual(drawingOptions, ['gridx;logy;pal57;nostat;f', 'logz;nostat;f']);
+    },
+  );
+
+  await testParent.test(
     'should have a correctly made download button',
     { timeout },
     async () => {
@@ -187,6 +203,10 @@ export const layoutShowTests = async (url, page, timeout = 5000, testParent) => 
     { timeout },
     async () => {
       await page.click('button.btn[title*="View details"]');
+      await page.waitForFunction(
+        () => document.querySelector('#subcanvas .dropdown-menu')?.style.left === '0.1em',
+        { timeout },
+      );
       const leftStyle = await page.evaluate(() => document.querySelector('#subcanvas .dropdown-menu').style.left);
 
       strictEqual(leftStyle, '0.1em');

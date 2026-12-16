@@ -12,11 +12,11 @@
  * or submit itself to any jurisdiction.
 */
 
-const {LogManager,grpcErrorToNativeError, NotFoundError} = require('@aliceo2/web-ui');
+const { LogManager, grpcErrorToNativeError, NotFoundError } = require('@aliceo2/web-ui');
 const { CacheKeys } = require('./../common/cacheKeys.enum.js');
 const { BroadcastKeys: { ENVIRONMENTS_OVERVIEW } } = require('./../common/broadcastKeys.enum');
 const EnvironmentInfoAdapter = require('./../adapters/EnvironmentInfoAdapter.js');
-const {EnvironmentTransitionResultAdapter} = require('./../adapters/EnvironmentTransitionResultAdapter.js');
+const { EnvironmentTransitionResultAdapter } = require('./../adapters/EnvironmentTransitionResultAdapter.js');
 
 /**
  * EnvironmentService class to be used to retrieve data from AliEcs Core via the gRPC Control client
@@ -25,21 +25,21 @@ class EnvironmentService {
   /**
    * Constructor for inserting dependencies needed to retrieve environment data
    * @param {GrpcServiceClient} coreGrpc 
-   * @param {ApricotProxy} apricotGrpc 
+   * @param {DetectorService} detectorService - service to use to fetch detectors and hosts information 
    * @param {CacheService} cacheService - to use for updating information on environments
    * @param {BroadcastService} broadcastService - to use for broadcasting information
    * @param {EnvironmentCacheService} environmentCacheService - to use for caching environments
    */
-  constructor(coreGrpc, apricotGrpc, cacheService, broadcastService, environmentCacheService) {
+  constructor(coreGrpc, detectorService, cacheService, broadcastService, environmentCacheService) {
     /**
      * @type {GrpcServiceClient}
      */
     this._coreGrpc = coreGrpc;
 
     /**
-     * @type {ApricotProxy}
+     * @type {DetectorService}
      */
-    this._apricotGrpc = apricotGrpc;
+    this._detectorService = detectorService;
     /**
      * @type {CacheService}
      */
@@ -70,7 +70,7 @@ class EnvironmentService {
     } catch (error) {
       throw grpcErrorToNativeError(error);
     }
-    try { 
+    try {
       const activeEnvironmentList = [];
       for (const { id } of environments) {
         let environment;
@@ -127,11 +127,11 @@ class EnvironmentService {
     } catch (error) {
       throw grpcErrorToNativeError(error);
     }
-    if (!environment) { 
+    if (!environment) {
       throw new NotFoundError(`Environment (id: ${id}) not found`);
     }
-    const detectorsAll = this._apricotGrpc.detectors ?? [];
-    const hostsByDetector = this._apricotGrpc.hostsByDetector ?? {};
+    const detectorsAll = this._detectorService.detectors;
+    const hostsByDetector = this._detectorService.hostsByDetector;
     const environmentInfo = EnvironmentInfoAdapter.toEntity(
       environment, taskSource, detectorsAll, hostsByDetector
     );
@@ -139,9 +139,9 @@ class EnvironmentService {
       const cachedEnvironment = this._environmentCacheService.environments.get(id);
       environmentInfo.events = [...cachedEnvironment.events];
       environmentInfo.isDeploying = cachedEnvironment.isDeploying;
-      environmentInfo.deploymentError = cachedEnvironment.deploymentError; 
+      environmentInfo.deploymentError = cachedEnvironment.deploymentError;
       environmentInfo.firstTaskInError = cachedEnvironment.firstTaskInError;
-    } 
+    }
     return environmentInfo;
   }
 
@@ -169,12 +169,12 @@ class EnvironmentService {
    * @param {{keepTasks: Boolean, allowInRunningState: Boolean, force: Boolean}} - options for destroying the environment
    * @return {Promise.<{String}, Error>} - if operation was a success or not
    */
-  async destroyEnvironment(id, {keepTasks = false, allowInRunningState = false, force = false} = {}, user) {
+  async destroyEnvironment(id, { keepTasks = false, allowInRunningState = false, force = false } = {}, user) {
     try {
       await this._coreGrpc.DestroyEnvironment({
         id, keepTasks, allowInRunningState, force, requestUser: user.toEcsFormat()
       });
-      return {id};
+      return { id };
     } catch (grpcError) {
       throw grpcErrorToNativeError(grpcError);
     }
@@ -204,8 +204,8 @@ class EnvironmentService {
       throw grpcErrorToNativeError(grpcError);
     }
 
-    const detectorsAll = this._apricotGrpc.detectors ?? [];
-    const hostsByDetector = this._apricotGrpc.hostsByDetector ?? {};
+    const detectorsAll = this._detectorService.detectors;
+    const hostsByDetector = this._detectorService.hostsByDetector;
     /**
      * Transition is not yet started as per ECS, but we set the state to DEPLOYING to ensure that the UI
      * is updated accordingly. The state will be updated once the environment is created and the transition
@@ -280,7 +280,7 @@ class EnvironmentService {
     this._cacheService.updateByKeyAndBroadcast(CacheKeys.CALIBRATION_RUNS_REQUESTS, calibrationRunsRequests);
     this._broadcastService.broadcast(CacheKeys.CALIBRATION_RUNS_REQUESTS, calibrationRunsRequests[detector][runType]);
 
-    const subscribeChannel = this._coreGrpc.client.Subscribe({id: channelIdString});
+    const subscribeChannel = this._coreGrpc.client.Subscribe({ id: channelIdString });
     subscribeChannel.on('data', (data) => this._onData(data, detector, runType));
     subscribeChannel.on('error', (error) => this._onError(error, detector, runType));
     subscribeChannel.on('end', () => this._onEnd(detector, runType));
@@ -305,7 +305,7 @@ class EnvironmentService {
    */
   _onData(event, detector, runType) {
     const events = [];
-    const {taskEvent, environmentEvent, timestamp = Date.now()} = event;
+    const { taskEvent, environmentEvent, timestamp = Date.now() } = event;
     if (taskEvent && (taskEvent.state === 'ERROR' || taskEvent.status === 'TASK_FAILED')) {
       events.push({
         type: 'TASK',
@@ -380,4 +380,4 @@ class EnvironmentService {
   }
 }
 
-module.exports = {EnvironmentService};
+module.exports = { EnvironmentService };
