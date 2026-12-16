@@ -45,7 +45,10 @@ export default (model) =>
             ? virtualTable(model, 'side', objectsToDisplay)
             : h('.scroll-y', treeTable(model)),
         ]),
-        objectRemoteData && objectPreview(model, selectedObject?.name, objectRemoteData),
+        objectRemoteData && objectPreview(
+          objectRemoteData,
+          (error) => model.object.invalidObject(selectedObject.name, error.message),
+        ),
       ];
     },
     Failure: (error) => h('.f6.danger.flex-column.text-center', [
@@ -189,12 +192,11 @@ const leafRow = (model, sideTree, level) => {
 /**
  * Shows a JSROOT plot of selected object inside the tree of sidebar allowing the user to preview object and decide
  * if it should be added to layout
- * @param {Model} model - root model of the application
- * @param {string} name - name of the selected object
  * @param {QcObjectRemoteData} objectRemoteData - RemoteData of the selected object
+ * @param {(Error) => void} onError - function to execute upon drawing failure
  * @returns {vnode|null} - virtual node element, or null if there is no selected object
  */
-function objectPreview(model, name, objectRemoteData = null) {
+function objectPreview(objectRemoteData, onError) {
   if (!objectRemoteData) {
     return null;
   }
@@ -202,8 +204,6 @@ function objectPreview(model, name, objectRemoteData = null) {
   return h(
     '.bg-white',
     { style: 'height: 20em' },
-    draw(objectRemoteData, {}, drawingOptions, (error) => {
-      model.object.invalidObject(name, error.message);
-    }),
+    draw(objectRemoteData, {}, drawingOptions, onError),
   );
 }
