@@ -183,6 +183,18 @@ export const objectViewFromLayoutShowTests = async (url, page, timeout = 5000, t
   );
 
   await testParent.test(
+    'should draw the object with layout drawing options merged with its own, layout palette first',
+    { timeout },
+    async () => {
+      await page.waitForFunction(() => document.querySelector('#ObjectPlot [data-fingerprint-data]'), { timeout });
+      const fingerprint = await page.evaluate(() =>
+        document.querySelector('#ObjectPlot [data-fingerprint-data]').dataset.fingerprintData);
+
+      strictEqual(fingerprint.slice(fingerprint.indexOf(':') + 1), 'gridx;logy;pal57;nostat;f');
+    },
+  );
+
+  await testParent.test(
     'should have a correctly made object info visibility button',
     { timeout },
     async () => {
