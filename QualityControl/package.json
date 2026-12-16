@@ -54,10 +54,16 @@
     "eslint-plugin-jsdoc": "64.5.4",
     "globals": "17.12.0",
     "nock": "15.0.0",
-    "puppeteer": "25.12.0",
+    "puppeteer": "26.2.0",
     "sequelize-cli": "6.6.5",
     "sinon": "22.1.0",
     "supertest": "7.3.2"
   },
-  "bundleDependencies": true
+  "bundleDependencies": true,
+  "overrides": {
+    "glob": "14.0.9",
+    "minimatch": "11.0.13",
+    "semver": "7.8.6",
+    "uuid": "11.1.1"
+  }
 }
