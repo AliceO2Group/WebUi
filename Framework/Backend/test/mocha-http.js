@@ -23,6 +23,7 @@ const O2TokenService = require('./../services/O2TokenService.js');
 const HttpServer = require('./../http/server');
 const { parseUrlParameters } = require('../http/parseUrlParameters.js');
 const { buildUrl } = require('../http/buildUrl.js');
+const { UnauthorizedAccessError } = require('../errors/UnauthorizedAccessError.js');
 
 // As CERN certificates are not signed by any CA
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
@@ -115,6 +116,28 @@ describe('REST API', () => {
         error: '500 - Server error',
         message: 'Something went wrong, please try again or contact an administrator.',
       }, done);
+  });
+
+  it('Error route should respond with message and stack when NODE_ENV = development', async () => {
+    const prevNodeEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'development';
+    try {
+      httpServer.get('/get-error', (req, res, next) => next(new Error('Some unexpected error')));
+      const { body } = await request(httpServer)
+        .get(`/api/get-error?token=${token}`)
+        .expect('Content-Type', /json/)
+        .expect(500);
+
+      assert.strictEqual(body.error.name, 'Error');
+      assert.strictEqual(body.error.message, 'Some unexpected error');
+      assert.ok(body.error.stack.includes('Some unexpected error'));
+    } finally {
+      if (prevNodeEnv === undefined) {
+        delete process.env.NODE_ENV;
+      } else {
+        process.env.NODE_ENV = prevNodeEnv;
+      }
+    }
   });
 
   it('GET with token should respond 200/JSON', (done) => {
@@ -294,6 +317,64 @@ describe('HTTP constructor checks', () => {
     conf.limit = '10Mb';
     httpServer = new HttpServer(conf, config.jwt);
     assert.strictEqual(httpServer.limit, '10Mb', 'Provided limit was not set');
+  });
+});
+
+describe('Service account authorization', () => {
+  const infoMessages = [];
+  const context = {
+    serviceAccountRole: 'service-account',
+    ipAddressWhitelist: ['128.142.202', '10.0.0.1'],
+    logger: { infoMessage: (message) => infoMessages.push(message) },
+  };
+  const serviceAccount = { cern_upn: 'bot', cern_roles: ['service-account'] };
+  const authorize = (details, headers) => HttpServer.prototype.isAuthorizedServiceAccount.call(context, details, headers);
+
+  beforeEach(() => {
+    infoMessages.length = 0;
+  });
+
+  it('should not treat normal accounts as service accounts', () => {
+    assert.strictEqual(authorize({ cern_person_id: 1, cern_upn: 'user' }, {}), false);
+  });
+
+  it('should authorize service account with IP matching a whitelisted prefix', () => {
+    assert.strictEqual(authorize(serviceAccount, { 'x-forwarded-for': '128.142.202.7' }), true);
+    assert.ok(infoMessages[0].includes('128.142.202.7'));
+  });
+
+  it('should authorize service account with IP matching any entry of the whitelist', () => {
+    assert.strictEqual(authorize(serviceAccount, { 'x-forwarded-for': '10.0.0.1' }), true);
+  });
+
+  it('should only check the last IP of the forwarded chain, ignoring empty leading entries', () => {
+    assert.strictEqual(authorize(serviceAccount, { 'x-forwarded-for': 'unknown, 128.142.202.9' }), true);
+    assert.strictEqual(authorize(serviceAccount, { 'x-forwarded-for': ', 128.142.202.9' }), true);
+  });
+
+  it('should reject a whitelisted IP forged by the client at the start of the chain', () => {
+    assert.throws(
+      () => authorize(serviceAccount, { 'x-forwarded-for': '128.142.202.5, 1.2.3.4' }),
+      new UnauthorizedAccessError('Unauthorized service account bot: IP 1.2.3.4 not in whitelist [128.142.202, 10.0.0.1]'),
+    );
+  });
+
+  it('should only match whitelist entries on a dot boundary', () => {
+    assert.throws(() => authorize(serviceAccount, { 'x-forwarded-for': '128.142.2020.1' }), UnauthorizedAccessError);
+    assert.throws(() => authorize(serviceAccount, { 'x-forwarded-for': '10.0.0.12' }), UnauthorizedAccessError);
+  });
+
+  it('should reject service account when x-forwarded-for header is missing', () => {
+    assert.throws(
+      () => authorize(serviceAccount, {}),
+      new UnauthorizedAccessError('Unauthorized service account bot: missing x-forwarded-for header'),
+    );
+  });
+
+  it('should reject service account without the required role', () => {
+    const expected = new UnauthorizedAccessError('Unauthorized service account bot: missing role service-account');
+    assert.throws(() => authorize({ cern_upn: 'bot', cern_roles: [] }, { 'x-forwarded-for': '10.0.0.1' }), expected);
+    assert.throws(() => authorize({ cern_upn: 'bot' }, { 'x-forwarded-for': '10.0.0.1' }), expected);
   });
 });
 

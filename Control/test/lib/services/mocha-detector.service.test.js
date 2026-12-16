@@ -115,22 +115,28 @@ describe(`'DetectorService' test suite`, () => {
     });
 
     it('should successfully retrieve a map of hosts grouped by detector from apricot', async () => {
+      const getHostsStub = sinon.stub().resolves({
+        hosts_by_detector: {TPC: {hosts: ['flp001', 'flp002']}, TRD: {hosts: ['flp003']}}
+      });
       const detectorService = new DetectorService({}, {
         ListDetectors: sinon.stub().resolves({detectors: ['TPC', 'TRD']}),
-        GetHostInventory: sinon.stub().resolves({hosts: ['flp001', 'flp002']})
+        GetHostsForDetectors: getHostsStub
       });
 
       const hostsByDetector = await detectorService.getHostsByDetector();
       assert.deepStrictEqual(hostsByDetector, new Map([
         ['TPC', ['flp001', 'flp002']],
-        ['TRD', ['flp001', 'flp002']],
+        ['TRD', ['flp003']],
       ]));
+      assert.ok(getHostsStub.calledOnceWithExactly({detectors: ['TPC', 'TRD']}));
     });
 
     it('should remove empty and whitespace-only hosts from each detector entry', async () => {
       const detectorService = new DetectorService({}, {
         ListDetectors: sinon.stub().resolves({detectors: ['TPC']}),
-        GetHostInventory: sinon.stub().resolves({hosts: ['flp001', '', '   ', '\t', 'flp002']})
+        GetHostsForDetectors: sinon.stub().resolves({
+          hosts_by_detector: {TPC: {hosts: ['flp001', '', '   ', '\t', 'flp002']}}
+        })
       });
 
       const hostsByDetector = await detectorService.getHostsByDetector();
@@ -147,16 +153,35 @@ describe(`'DetectorService' test suite`, () => {
       assert.ok(listDetectorsStub.notCalled);
     });
 
-    it('should return partial result when individual GetHostInventory calls fail', async () => {
+    it('should reject with JS native error if GetHostsForDetectors fails', async () => {
+      const detectorService = new DetectorService({}, {
+        ListDetectors: sinon.stub().resolves({detectors: ['TPC']}),
+        GetHostsForDetectors: sinon.stub().rejects({code: 4, details: 'Timeout'})
+      });
+      await assert.rejects(
+        () => detectorService.getHostsByDetector(),
+        (error) => error instanceof TimeoutError && error.message === 'Timeout'
+      );
+      assert.strictEqual(detectorService.hostsByDetector.size, 0);
+    });
+
+    it('should set an empty hosts list for detectors missing from the apricot response', async () => {
       const detectorService = new DetectorService({}, {
         ListDetectors: sinon.stub().resolves({detectors: ['TPC', 'TRD']}),
-        GetHostInventory: sinon.stub()
-          .onFirstCall().resolves({hosts: ['flp001']})
-          .onSecondCall().rejects(new Error('host fetch failed'))
+        GetHostsForDetectors: sinon.stub().resolves({hosts_by_detector: {TPC: {hosts: ['flp001']}}})
       });
+      assert.deepStrictEqual(await detectorService.getHostsByDetector(), new Map([
+        ['TPC', ['flp001']],
+        ['TRD', []],
+      ]));
+    });
 
-      const hostsByDetector = await detectorService.getHostsByDetector();
-      assert.deepStrictEqual(hostsByDetector, new Map([['TPC', ['flp001']]]));
+    it('should set an empty hosts list for every detector if apricot returns no hosts_by_detector', async () => {
+      const detectorService = new DetectorService({}, {
+        ListDetectors: sinon.stub().resolves({detectors: ['TPC']}),
+        GetHostsForDetectors: sinon.stub().resolves({})
+      });
+      assert.deepStrictEqual(await detectorService.getHostsByDetector(), new Map([['TPC', []]]));
     });
 
     it('should reject with JS native error if ListDetectors fails', async () => {

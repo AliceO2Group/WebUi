@@ -21,7 +21,7 @@ updates:
         # - "eslint"
         - "mocha"
         - "nock"
-        - "nyc"
+        - "c8"
         - "puppeteer"
         - "sinon"
     grpc:
@@ -33,9 +33,9 @@ updates:
     - "dependencies"
   open-pull-requests-limit: 10
   versioning-strategy: increase
-  ignore:
-    - dependency-name: "*"
-      update-types: ["version-update:semver-patch"]
+  # Wait until a release is at least 2 weeks old so it has been community tested (security updates are not delayed)
+  cooldown:
+    default-days: 14
 - package-ecosystem: npm
   directory: "/QualityControl"
   schedule:
@@ -53,7 +53,7 @@ updates:
         - "globals"
         - "mocha"
         - "nock"
-        - "nyc"
+        - "c8"
         - "puppeteer"
         - "sinon"
   labels:
@@ -61,9 +61,9 @@ updates:
     - "dependencies"
   open-pull-requests-limit: 10
   versioning-strategy: increase
-  ignore:
-    - dependency-name: "*"
-      update-types: ["version-update:semver-patch"]
+  # Wait until a release is at least 2 weeks old so it has been community tested (security updates are not delayed)
+  cooldown:
+    default-days: 14
 - package-ecosystem: npm
   directory: "/InfoLogger"
   schedule:
@@ -76,12 +76,12 @@ updates:
       patterns:
         - "eslint"
         - "@eslint/js"
-        - "@stylistic/eslint-plugin-js"
+        - "@stylistic/eslint-plugin"
         - "eslint-plugin-jsdoc"
         - "globals"
         - "mocha"
         - "nock"
-        - "nyc"
+        - "c8"
         - "puppeteer"
         - "sinon"
   labels:
@@ -89,9 +89,9 @@ updates:
     - "dependencies"
   open-pull-requests-limit: 10
   versioning-strategy: increase
-  ignore:
-    - dependency-name: "*"
-      update-types: ["version-update:semver-patch"]
+  # Wait until a release is at least 2 weeks old so it has been community tested (security updates are not delayed)
+  cooldown:
+    default-days: 14
 - package-ecosystem: npm
   directory: "/Framework"
   schedule:
@@ -104,12 +104,12 @@ updates:
       patterns:
         - "eslint"
         - "@eslint/js"
-        - "@stylistic/eslint-plugin-js"
+        - "@stylistic/eslint-plugin"
         - "eslint-plugin-jsdoc"
         - "globals"
         - "mocha"
         - "nock"
-        - "nyc"
+        - "c8"
         - "puppeteer"
         - "sinon"
         - "supertest"
@@ -118,9 +118,9 @@ updates:
     - "dependencies"
   open-pull-requests-limit: 10
   versioning-strategy: increase
-  ignore:
-    - dependency-name: "*"
-      update-types: ["version-update:semver-patch"]
+  # Wait until a release is at least 2 weeks old so it has been community tested (security updates are not delayed)
+  cooldown:
+    default-days: 14
 # projects below are currently archived and not set up for maintenance
 - package-ecosystem: npm
   directory: "/Configuration/webapp"

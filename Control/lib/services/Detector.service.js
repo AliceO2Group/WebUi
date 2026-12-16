@@ -88,9 +88,9 @@ class DetectorService {
   /**
    * Method to retrieve a map of hosts grouped by their detector via Apricot gRPC service.
    * If the in-memory cache is non-empty, it is returned directly without querying Apricot.
-   * Individual detector failures are non-fatal; the partial result is cached and returned.
+   * Hosts for all detectors are fetched with a single GetHostsForDetectors call.
    * @returns {Promise<Map<string, Array<string>>>} - map of detector name to list of hosts
-   * @throws {Error} - throws JS native error converted from gRPC error if detector list fetch fails
+   * @throws {Error} - throws JS native error converted from gRPC error if the detector list or hosts fetch fails
    */
   async getHostsByDetector() {
     if (this._hostsByDetector.size > 0) {
@@ -98,17 +98,16 @@ class DetectorService {
     }
 
     const detectors = await this.getDetectorList();
-    await Promise.allSettled(
-      detectors.map(async (detector) => {
-        try {
-          const { hosts } = await this._apricotGrpcClient.GetHostInventory({ detector });
-          const filteredHosts = hosts.filter((host) => typeof host === 'string' && host.trim().length > 0);
-          this._hostsByDetector.set(detector, filteredHosts);
-        } catch (error) {
-          this._logger.errorMessage(`Failed to retrieve hosts for detector ${detector}: ${error.message}`);
-        }
-      })
-    );
+    try {
+      const { hosts_by_detector: byDetector = {} } = await this._apricotGrpcClient.GetHostsForDetectors({ detectors });
+      for (const detector of detectors) {
+        const { hosts = [] } = byDetector[detector] ?? {};
+        const filteredHosts = hosts.filter((host) => typeof host === 'string' && host.trim().length > 0);
+        this._hostsByDetector.set(detector, filteredHosts);
+      }
+    } catch (grpcError) {
+      throw grpcErrorToNativeError(grpcError);
+    }
     return this._hostsByDetector;
   }
 
@@ -137,4 +136,4 @@ class DetectorService {
   }
 }
 
-module.exports = {DetectorService};
+module.exports = { DetectorService };
