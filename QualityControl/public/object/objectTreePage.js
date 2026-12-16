@@ -31,6 +31,7 @@ import { resizableDivider } from '../common/resizableDivider.js';
 import { downloadRootImageDropdown } from '../common/downloadRootImageDropdown.js';
 import { SortDirectionsEnum } from '../common/enums/columnSort.enum.js';
 import { sortableTableHead } from '../common/sortButton.js';
+import { mergeDrawingOptionsByPriority } from '../library/qcObject/utils.js';
 
 /**
  * Shows a page to explore though a tree of objects with a preview on the right if clicked
@@ -116,12 +117,13 @@ function objectPanel(model) {
 const drawPlot = (model, object) => {
   const { name, qcObject, validFrom, id } = object;
   const { root } = qcObject;
+  const drawingOptions = mergeDrawingOptionsByPriority(object, ['stat']);
   const href = validFrom ?
     `?page=objectView&objectName=${name}&ts=${validFrom}&id=${id}`
     : `?page=objectView&objectName=${name}`;
   return h('', { style: 'height:100%; display: flex; flex-direction: column' }, [
     h('.item-action-row.flex-row.g1.p1', [
-      downloadRootImageDropdown(name, root, ['stat']),
+      downloadRootImageDropdown(name, root, drawingOptions),
       downloadButton({
         href: model.objectViewModel.getDownloadQcdbObjectUrl(id),
         title: 'Download root object',
@@ -144,7 +146,7 @@ const drawPlot = (model, object) => {
         iconCircleX(),
       ),
     ]),
-    h('', { style: 'height:77%;' }, draw(model.object.objects[name], { }, ['stat'], (error) => {
+    h('', { style: 'height:77%;' }, draw(model.object.objects[name], { }, drawingOptions, (error) => {
       model.object.invalidObject(name, error.message);
     })),
     h('.scroll-y', {}, [

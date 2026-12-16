@@ -86,6 +86,18 @@ export const objectViewFromObjectTreeTests = async (url, page, timeout = 5000, t
     },
   );
 
+  await testParent.test(
+    'should draw the object with its own drawing options & palette when no layout is given',
+    { timeout },
+    async () => {
+      await page.waitForFunction(() => document.querySelector('#ObjectPlot [data-fingerprint-data]'), { timeout });
+      const fingerprint = await page.evaluate(() =>
+        document.querySelector('#ObjectPlot [data-fingerprint-data]').dataset.fingerprintData);
+
+      strictEqual(fingerprint.slice(fingerprint.indexOf(':') + 1), 'logy;pal55;nostat;f');
+    },
+  );
+
   await testParent
     .test('should have an info button with full path and last modified when clicked (plot success)', async () => {
       await page.goto(

@@ -241,6 +241,33 @@ export const objectTreePageTests = async (url, page, timeout = 5000, testParent)
   );
 
   await testParent.test(
+    'should draw the selected object with its own drawing options & palette',
+    { timeout },
+    async () => {
+      const objectName = 'qc/test/object/1';
+      try {
+        // Start with nothing selected, so the svg waited on below is from this draw, not the earlier one
+        await page.evaluate(() => window.model.object.select());
+        await page.locator('#searchObjectTree').setTimeout(1000).fill(objectName);
+        await page.locator(`section [id="object-row-${objectName}"]`).setTimeout(1000).click();
+
+        const selectedObjectName = await page.evaluate(() => window.model.object.selected?.name);
+        strictEqual(selectedObjectName, objectName);
+
+        await page.locator('section .jsroot-container svg').setTimeout(1000).wait();
+
+        const fingerprint = await page.evaluate(() =>
+          document.querySelector('section .jsroot-container[data-fingerprint-data]').dataset.fingerprintData);
+        strictEqual(fingerprint.slice(fingerprint.indexOf(':') + 1), 'optstat=1111;logy;pal55;f');
+      } finally {
+        // fill('') fires no input event, so reset the search through the model
+        // Keep the object selected as the next test closes its plot
+        await page.evaluate(() => window.model.object.search(''));
+      }
+    },
+  );
+
+  await testParent.test(
     'should close the object plot upon clicking the close button',
     { timeout },
     async () => {

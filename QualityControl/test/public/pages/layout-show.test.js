@@ -39,6 +39,22 @@ export const layoutShowTests = async (url, page, timeout = 5000, testParent) => 
   );
 
   await testParent.test(
+    'should draw each object with its layout drawing options merged with its own, respecting ignoreDefaults',
+    { timeout },
+    async () => {
+      await page.waitForFunction(
+        () => document.querySelectorAll('#subcanvas [data-fingerprint-data]').length === 2,
+        { timeout },
+      );
+      const drawingOptions = await page.evaluate(() =>
+        [...document.querySelectorAll('#subcanvas [data-fingerprint-data]')].map(({ dataset }) =>
+          dataset.fingerprintData.slice(dataset.fingerprintData.indexOf(':') + 1)));
+
+      deepStrictEqual(drawingOptions, ['gridx;logy;pal57;nostat;f', 'logz;nostat;f']);
+    },
+  );
+
+  await testParent.test(
     'should have a correctly made download button',
     { timeout },
     async () => {
@@ -186,8 +202,11 @@ export const layoutShowTests = async (url, page, timeout = 5000, testParent) => 
     'should align info dropdown to the right when container is on the left',
     { timeout },
     async () => {
-      // The icon inside the button covers its center, so click it programmatically
-      await page.evaluate(() => document.querySelector('button.btn[title*="View details"]').click());
+      await page.click('button.btn[title*="View details"]');
+      await page.waitForFunction(
+        () => document.querySelector('#subcanvas .dropdown-menu')?.style.left === '0.1em',
+        { timeout },
+      );
       const leftStyle = await page.evaluate(() => document.querySelector('#subcanvas .dropdown-menu').style.left);
 
       strictEqual(leftStyle, '0.1em');
@@ -324,7 +343,7 @@ export const layoutShowTests = async (url, page, timeout = 5000, testParent) => 
   );
 
   await testParent.test(
-    'should display a preview of the selected object in the sidebar in edit mode',
+    'should display a preview of the selected object in the sidebar in edit mode with correct drawing options',
     { timeout },
     async () => {
       const objectName = 'qc/test/object/1';
@@ -336,8 +355,13 @@ export const layoutShowTests = async (url, page, timeout = 5000, testParent) => 
         strictEqual(selectedObjectName, objectName);
 
         await page.locator('nav .jsroot-container svg').setTimeout(1000).wait();
+
+        const fingerprint = await page.evaluate(() =>
+          document.querySelector('nav [data-fingerprint-data]').dataset.fingerprintData);
+        strictEqual(fingerprint.slice(fingerprint.indexOf(':') + 1), 'logy;pal55;nostat;f');
       } finally {
-        await page.locator('#objectSidebarSearch').setTimeout(1000).fill('');
+        // fill('') fires no input event, so reset the search through the model
+        await page.evaluate(() => window.model.object.search(''));
         await page.evaluate(() => model.object.select());
       }
     },

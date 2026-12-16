@@ -42,6 +42,8 @@ export const MOCK_OBJECT_1_DETAILS_RESPONSE = {
   qc_version: '1.64.0',
   partname: 'send',
   path: 'qc/test/object/1',
+  drawoptions: 'logy',
+  qcg_palette: '55',
   'accept-ranges': 'bytes',
   'content-md5': '9defe698b8b4bfaf41ca69060c2ed1c5',
   'content-type': 'application/octet-stream',
