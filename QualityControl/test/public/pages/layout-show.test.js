@@ -360,7 +360,8 @@ export const layoutShowTests = async (url, page, timeout = 5000, testParent) => 
           document.querySelector('nav [data-fingerprint-data]').dataset.fingerprintData);
         strictEqual(fingerprint.slice(fingerprint.indexOf(':') + 1), 'logy;pal55;nostat;f');
       } finally {
-        await page.locator('#objectSidebarSearch').setTimeout(1000).fill('');
+        // fill('') fires no input event, so reset the search through the model
+        await page.evaluate(() => window.model.object.search(''));
         await page.evaluate(() => model.object.select());
       }
     },

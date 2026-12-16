@@ -258,8 +258,9 @@ export const objectTreePageTests = async (url, page, timeout = 5000, testParent)
           document.querySelector('section .jsroot-container[data-fingerprint-data]').dataset.fingerprintData);
         strictEqual(fingerprint.slice(fingerprint.indexOf(':') + 1), 'optstat=1111;logy;pal55;f');
       } finally {
-        // Keep the object selected: the next test closes its plot
-        await page.locator('#searchObjectTree').setTimeout(1000).fill('');
+        // fill('') fires no input event, so reset the search through the model
+        // Keep the object selected as the next test closes its plot
+        await page.evaluate(() => window.model.object.search(''));
       }
     },
   );
