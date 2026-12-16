@@ -37,15 +37,6 @@ class ApricotService {
   }
 
   /**
-   * Retrieve detectors from ECS via Apricot
-   * @returns {Promise<Array<string>>}
-   */
-  async _loadDetectors() {
-    const {detectors = []} = await this._grpcClient['ListDetectors']();
-    return detectors;
-  }
-
-  /**
    * Use Apricot defined `o2apricot.proto` `GetRuntimeEntry` to retrieve the value stored in a specified key
    *
    * Corner cases for Apricot returns:

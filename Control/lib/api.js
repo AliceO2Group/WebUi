@@ -121,7 +121,7 @@ module.exports.setup = (http, ws) => {
 
   const detectorService = new DetectorService(ctrlProxy, apricotProxy);
   const environmentService = new EnvironmentService(
-    ctrlProxy, apricotService, cacheService, broadcastService, environmentCacheService
+    ctrlProxy, detectorService, cacheService, broadcastService, environmentCacheService
   );
   const workflowService = new WorkflowTemplateService(ctrlProxy, apricotService);
   const deploymentService = new DeploymentService(environmentService, workflowService, environmentCacheService);
@@ -169,7 +169,7 @@ module.exports.setup = (http, ws) => {
 
   const intervals = new Intervals();
 
-  initializeData(detectorService, apricotService, lockService, consulService);
+  initializeData(detectorService, lockService, consulService);
   initializeIntervals(intervals, statusService, runService, bkpService, environmentService);
 
   const coreMiddleware = [
@@ -387,11 +387,10 @@ function initializeIntervals(intervalsService, statusService, runService, bkpSer
 /**
  * Function to initialize in order dependent services
  * @param {DetectorService} detectorService - request initial detectors list and cache it in memory
- * @param {ApricotService} apricotService - request initial hosts inventory from AliECS/Apricot
  * @param {LockService} lockService - initialize service with data from DetectorService
  * @param {ConsulService} consulService - service for communicating with Consul
  */
-async function initializeData(detectorService, apricotService, lockService, consulService) {
+async function initializeData(detectorService, lockService, consulService) {
   testConsulStatus(consulService);
 
   const detectors = await detectorService.getDetectorList();

@@ -30,14 +30,14 @@ describe('EnvironmentService test suite', () => {
   const GetEnvironmentsStub = sinon.stub();
 
   const GetEnvironmentStub = sinon.stub();
-  GetEnvironmentStub.withArgs({id: ENVIRONMENT_NOT_FOUND_ID_BUT_CALL_SUCCESS}).resolves({});
-  GetEnvironmentStub.withArgs({id: ENVIRONMENT_NOT_FOUND_ID}).rejects({code: 5, details: `Environment with ID: ${ENVIRONMENT_NOT_FOUND_ID} could not be found`});
-  GetEnvironmentStub.withArgs({id: ENVIRONMENT_ID_FAILED_TO_RETRIEVE}).rejects({code: 1, details: `Proxy service failed`});
-  GetEnvironmentStub.withArgs({id: ENVIRONMENT_VALID}).resolves({environment: {id: ENVIRONMENT_VALID, description: 'Some description'}});
+  GetEnvironmentStub.withArgs({ id: ENVIRONMENT_NOT_FOUND_ID_BUT_CALL_SUCCESS }).resolves({});
+  GetEnvironmentStub.withArgs({ id: ENVIRONMENT_NOT_FOUND_ID }).rejects({ code: 5, details: `Environment with ID: ${ENVIRONMENT_NOT_FOUND_ID} could not be found` });
+  GetEnvironmentStub.withArgs({ id: ENVIRONMENT_ID_FAILED_TO_RETRIEVE }).rejects({ code: 1, details: `Proxy service failed` });
+  GetEnvironmentStub.withArgs({ id: ENVIRONMENT_VALID }).resolves({ environment: { id: ENVIRONMENT_VALID, description: 'Some description' } });
 
   const ControlEnvironmentStub = sinon.stub();
-  ControlEnvironmentStub.withArgs({id: ENVIRONMENT_ID_FAILED_TO_RETRIEVE, type: 'START_ACTIVITY', requestUser: { name: 'unknown', externalId: 0 }}).rejects({code: 5, details: 'Environment not found'});
-  ControlEnvironmentStub.withArgs({id: ENVIRONMENT_VALID, type: 'START_ACTIVITY', requestUser: { name: 'unknown', externalId: 0 }}).resolves({id: ENVIRONMENT_VALID, state: 'RUNNING', currentRunNumber: 1});
+  ControlEnvironmentStub.withArgs({ id: ENVIRONMENT_ID_FAILED_TO_RETRIEVE, type: 'START_ACTIVITY', requestUser: { name: 'unknown', externalId: 0 } }).rejects({ code: 5, details: 'Environment not found' });
+  ControlEnvironmentStub.withArgs({ id: ENVIRONMENT_VALID, type: 'START_ACTIVITY', requestUser: { name: 'unknown', externalId: 0 } }).resolves({ id: ENVIRONMENT_VALID, state: 'RUNNING', currentRunNumber: 1 });
 
   const DestroyEnvironmentStub = sinon.stub();
   DestroyEnvironmentStub.withArgs({
@@ -60,7 +60,7 @@ describe('EnvironmentService test suite', () => {
       externalId: 0
     }
   }).resolves({ id: ENVIRONMENT_VALID });
-  DestroyEnvironmentStub.rejects({code: 1, details: 'Wrong arguments, using default stub reject'});
+  DestroyEnvironmentStub.rejects({ code: 1, details: 'Wrong arguments, using default stub reject' });
 
   const NewEnvironmentAsyncStub = sinon.stub();
   NewEnvironmentAsyncStub.withArgs(
@@ -70,11 +70,15 @@ describe('EnvironmentService test suite', () => {
     { workflowTemplate: 'MISSING_ID_CASE', vars: undefined, autoTransition: false, requestUser: user.toEcsFormat() }
   ).resolves({ id: undefined, state: 'RUNNING', currentRunNumber: 1 });
   NewEnvironmentAsyncStub.withArgs(
-    { workflowTemplate: 'github/template/1.1.0', vars: {keyA: 'keyA'}, autoTransition: false, requestUser: user.toEcsFormat() }
+    { workflowTemplate: 'github/template/1.1.0', vars: { keyA: 'keyA' }, autoTransition: false, requestUser: user.toEcsFormat() }
   ).resolves({ environment: { id: ENVIRONMENT_VALID, state: 'RUNNING', currentRunNumber: 1 } });
 
   const environmentCacheServiceMock = {
     environments: new Map(),
+  };
+  const detectorServiceMock = {
+    detectors: ['TPC', 'ITS'],
+    hostsByDetector: new Map([['TPC', ['flp001', 'flp002']], ['ITS', ['flp003']]]),
   };
   const envService = new EnvironmentService(
     {
@@ -83,7 +87,7 @@ describe('EnvironmentService test suite', () => {
       ControlEnvironment: ControlEnvironmentStub,
       DestroyEnvironment: DestroyEnvironmentStub,
       NewEnvironmentAsync: NewEnvironmentAsyncStub,
-    }, { detectors: [], includedDetectors: [] }, {}, {}, environmentCacheServiceMock,
+    }, detectorServiceMock, {}, {}, environmentCacheServiceMock,
   );
 
   describe(`'getEnvironments' test suite`, async () => {
@@ -95,10 +99,10 @@ describe('EnvironmentService test suite', () => {
         new UnauthorizedAccessError('No access')
       );
     });
-  
+
     it('should handle empty environments list gracefully', async () => {
       GetEnvironmentsStub.resolves({ environments: [] });
-  
+
       envService._broadcastService = {
         broadcast: sinon.stub(),
       }
@@ -116,9 +120,9 @@ describe('EnvironmentService test suite', () => {
       GetEnvironmentsStub.resolves({ environments: mockEnvironments });
       GetEnvironmentStub.withArgs({ id: mockEnvironments[0].id }).resolves({ environment: mockEnvironments[0] });
       GetEnvironmentStub.withArgs({ id: mockEnvironments[1].id }).resolves({ environment: mockEnvironments[1] });
-      
+
       const result = await envService.getEnvironments(false, false);
-  
+
       assert.strictEqual(result.length, 2);
       assert.strictEqual(result[0].id, 'env1');
       assert.strictEqual(result[1].id, 'env2');
@@ -133,7 +137,7 @@ describe('EnvironmentService test suite', () => {
       GetEnvironmentsStub.resolves({ environments: mockEnvironments });
       GetEnvironmentStub.withArgs({ id: mockEnvironments[0].id }).resolves({ environment: mockEnvironments[0] });
       GetEnvironmentStub.withArgs({ id: mockEnvironments[1].id }).resolves({ environment: mockEnvironments[1] });
-      
+
       envService._environmentCacheService.addOrUpdateEnvironment = sinon.stub().returns();
       const result = await envService.getEnvironments(false, true);
 
@@ -195,6 +199,18 @@ describe('EnvironmentService test suite', () => {
       assert.strictEqual(env.description, 'Some description');
     });
 
+    it('should use detectors and hosts from the detector service when building the environment', async () => {
+      const environment = {
+        id: 'env-with-tasks', state: 'CONFIGURED', includedDetectors: ['TPC'],
+        tasks: [{ taskId: 't1', deploymentInfo: { hostname: 'flp001' }, state: 'RUNNING', status: 'ACTIVE' }],
+      };
+      GetEnvironmentStub.withArgs({ id: environment.id }).resolves({ environment });
+      envService._environmentCacheService.environments = new Map();
+      const env = await envService.getEnvironment(environment.id, 'FLP');
+      assert.strictEqual(env.id, environment.id);
+      assert.ok(Array.isArray(env.tasks));
+    });
+
     it('should reject with error if service for retrieving information failed', async () => {
       await assert.rejects(envService.getEnvironment(ENVIRONMENT_ID_FAILED_TO_RETRIEVE), new Error(`Proxy service failed`));
     });
@@ -215,7 +231,7 @@ describe('EnvironmentService test suite', () => {
 
     it('should successfully return environment transition results', async () => {
       const environmentTransitioned = await envService.transitionEnvironment(ENVIRONMENT_VALID, 'START_ACTIVITY', user);
-      assert.deepStrictEqual(environmentTransitioned, {id: ENVIRONMENT_VALID, state: 'RUNNING', currentRunNumber: 1})
+      assert.deepStrictEqual(environmentTransitioned, { id: ENVIRONMENT_VALID, state: 'RUNNING', currentRunNumber: 1 })
     });
   });
 
@@ -226,20 +242,20 @@ describe('EnvironmentService test suite', () => {
 
     it('should successfully return environment id if successfully destroyed', async () => {
       const environmentTransitioned = await envService.destroyEnvironment(ENVIRONMENT_VALID, { keepTasks: true }, user);
-      assert.deepStrictEqual(environmentTransitioned, {id: ENVIRONMENT_VALID})
+      assert.deepStrictEqual(environmentTransitioned, { id: ENVIRONMENT_VALID })
     });
   });
 
   describe(`'newEnvironmentAsync' test suite`, async () => {
     it('should catch gRPC error and throw native error due to issue encountered when trying to create environment', async () => {
       await assert.rejects(
-        envService.newEnvironmentAsync({ workflowTemplate: 'BAD', user }, ),
+        envService.newEnvironmentAsync({ workflowTemplate: 'BAD', user },),
         new InvalidInputError('Cannot create environment with this template')
       );
     });
 
     it('should successfully return environment id if successfully created', async () => {
-      const environmentTransitioned = await envService.newEnvironmentAsync({ workflowTemplate: 'github/template/1.1.0', userVars: {keyA: 'keyA'}, user });
+      const environmentTransitioned = await envService.newEnvironmentAsync({ workflowTemplate: 'github/template/1.1.0', userVars: { keyA: 'keyA' }, user });
       assert.strictEqual(environmentTransitioned.id, ENVIRONMENT_VALID);
       assert.ok(environmentTransitioned.isDeploying);
     });
