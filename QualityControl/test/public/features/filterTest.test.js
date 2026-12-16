@@ -137,7 +137,8 @@ export const filterTests = async (url, page, timeout = 5000, testParent) => {
   );
 
   await testParent.test('not filtering by run number should not display any run information', { timeout }, async () => {
-    await page.locator('#runNumberFilter').fill('Backspace');
+    await page.locator('#runNumberFilter').click({ count: 3 }); // Select the whole value
+    await page.keyboard.press('Backspace');
     await page.locator('#triggerFilterButton').click();
     await delay(100);
 

@@ -351,6 +351,10 @@ export const objectTreePageTests = async (url, page, timeout = 5000, testParent)
 
   await testParent.test('should have filtered results on input search', async () => {
     await page.type('#searchObjectTree', 'qc/test/object/1');
+    await page.waitForFunction(() => {
+      const rows = document.querySelectorAll('section > div > div > div > div > table > tbody > tr');
+      return rows.length > 0 && [...rows].every((row) => row.innerText.includes('qc/test/object/1'));
+    }, { timeout: 2000 }).catch(() => { /* Assertion below reports the failure */ });
     const rowsDisplayed = await page.evaluate(() => {
       const rows = [];
       document.querySelectorAll('section > div > div > div > div > table > tbody > tr')

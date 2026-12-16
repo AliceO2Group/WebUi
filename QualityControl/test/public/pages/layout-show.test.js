@@ -202,7 +202,8 @@ export const layoutShowTests = async (url, page, timeout = 5000, testParent) => 
     'should align info dropdown to the right when container is on the left',
     { timeout },
     async () => {
-      await page.click('button.btn[title*="View details"]');
+      // The icon inside the button covers its center, so click it programmatically
+      await page.evaluate(() => document.querySelector('button.btn[title*="View details"]').click());
       await page.waitForFunction(
         () => document.querySelector('#subcanvas .dropdown-menu')?.style.left === '0.1em',
         { timeout },
