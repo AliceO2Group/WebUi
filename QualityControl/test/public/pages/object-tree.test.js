@@ -244,12 +244,23 @@ export const objectTreePageTests = async (url, page, timeout = 5000, testParent)
     'should draw the selected object with its own drawing options & palette',
     { timeout },
     async () => {
-      await page.waitForFunction(() => document.querySelector('[data-fingerprint-data]'), { timeout });
-      const fingerprint = await page.evaluate(() =>
-        document.querySelector('[data-fingerprint-data]').dataset.fingerprintData);
-      const drawingOptions = fingerprint.slice(fingerprint.indexOf(':') + 1);
+      const objectName = 'qc/test/object/1';
+      try {
+        await page.locator('#searchObjectTree').setTimeout(1000).fill(objectName);
+        await page.locator(`section [id="object-row-${objectName}"]`).setTimeout(1000).click();
 
-      strictEqual(drawingOptions, 'optstat=1111;logy;pal55;f');
+        const selectedObjectName = await page.evaluate(() => window.model.object.selected?.name);
+        strictEqual(selectedObjectName, objectName);
+
+        await page.locator('section .jsroot-container svg').setTimeout(1000).wait();
+
+        const fingerprint = await page.evaluate(() =>
+          document.querySelector('section .jsroot-container[data-fingerprint-data]').dataset.fingerprintData);
+        strictEqual(fingerprint.slice(fingerprint.indexOf(':') + 1), 'optstat=1111;logy;pal55;f');
+      } finally {
+        // Keep the object selected: the next test closes its plot
+        await page.locator('#searchObjectTree').setTimeout(1000).fill('');
+      }
     },
   );
 
